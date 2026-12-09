@@ -1,0 +1,16 @@
+{
+  "name": "@plano-vivo/admin",
+  "private": true,
+  "type": "module",
+  "description": "Panel del equipo comercial: lotes, Excel, imágenes y visitas (Vite + TypeScript, sin framework).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "prueba": "tsc --noEmit && node --test --test-concurrency=1 pruebas/*.test.mjs",
+    "capturas": "node scripts/capturas.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

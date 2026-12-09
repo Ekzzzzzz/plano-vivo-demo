@@ -1,0 +1,98 @@
+// Chrome sin pantalla por el protocolo de DevTools (como web/scripts/medir-carga.mjs): perfil en disco
+// (.tmp/, nunca /tmp), comprobación de RAM antes de abrir y limpieza siempre.
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+
+export function memoriaDisponibleMb() {
+  const salida = execFileSync('free', ['-m'], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } });
+  return Number(salida.match(/^Mem:.*?(\d+)\s*$/m)?.[1] ?? 0);
+}
+
+/** Abre Chrome y una pestaña. Devuelve { cdp, evaluar, esperar, cerrar }. */
+export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto = 844, escala = 2, movil = true } = {}) {
+  const libre = memoriaDisponibleMb();
+  if (libre < 2048) throw new Error(`Chrome necesita 2 GB de RAM disponibles (hay ${libre} MB): espera a que termine otro trabajo.`);
+  mkdirSync(carpetaPerfiles, { recursive: true });
+  const perfil = mkdtempSync(join(resolve(carpetaPerfiles), 'chrome-'));
+  const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--disable-gpu', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+  let cerrado = false;
+  async function cerrar() {
+    if (cerrado) return;
+    cerrado = true;
+    try { ws?.close(); } catch { /* ya cerrado */ }
+    try { chrome.kill(); } catch { /* ya terminó */ }
+    await new Promise(r => { if (chrome.exitCode !== null) r(); else { chrome.once('exit', r); setTimeout(r, 3000); } });
+    rmSync(perfil, { recursive: true, force: true });
+  }
+  let ws;
+  try {
+    for (let i = 0; i < 75 && !ws; i++) {
+      try {
+        const puerto = Number(readFileSync(join(perfil, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
+        const lista = await (await fetch(`http://127.0.0.1:${puerto}/json/list`)).json();
+        const pagina = lista.find(p => p.type === 'page');
+        if (pagina) ws = new WebSocket(pagina.webSocketDebuggerUrl); else await dormir(200);
+      } catch { await dormir(200); }
+    }
+    if (!ws) throw new Error('No arrancó Chrome');
+    await new Promise((ok, fallo) => { ws.addEventListener('open', ok, { once: true }); ws.addEventListener('error', fallo, { once: true }); });
+  } catch (error) {
+    await cerrar();
+    throw error;
+  }
+  let id = 0;
+  const esperando = new Map();
+  const oyentes = new Set();
+  ws.addEventListener('message', e => {
+    const m = JSON.parse(e.data);
+    if (m.id && esperando.has(m.id)) {
+      const { ok, fallo } = esperando.get(m.id);
+      esperando.delete(m.id);
+      if (m.error) fallo(new Error(m.error.message)); else ok(m.result);
+    } else if (m.method) {
+      for (const oyente of oyentes) oyente(m);
+    }
+  });
+  const cdp = (method, params = {}) => new Promise((ok, fallo) => {
+    const n = ++id;
+    esperando.set(n, { ok, fallo });
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  async function evaluar(expresion) {
+    const r = await cdp('Runtime.evaluate', { expression: expresion, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  }
+  async function esperar(expresion, ms = 20000, cada = 50) {
+    const inicio = Date.now();
+    for (;;) {
+      const valor = await evaluar(expresion);
+      if (valor) return valor;
+      if (Date.now() - inicio > ms) throw new Error(`No se cumplió en ${ms} ms: ${expresion}`);
+      await dormir(cada);
+    }
+  }
+  async function medidas(nuevoAncho, nuevoAlto, nuevaEscala = escala, esMovil = movil) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width: nuevoAncho, height: nuevoAlto, deviceScaleFactor: nuevaEscala, mobile: esMovil });
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled: esMovil });
+  }
+  async function captura(ruta, completa = false) {
+    const parametros = { format: 'png' };
+    if (completa) {
+      const { cssContentSize } = await cdp('Page.getLayoutMetrics');
+      parametros.clip = { x: 0, y: 0, width: cssContentSize.width, height: Math.min(cssContentSize.height, 4000), scale: 1 };
+      parametros.captureBeyondViewport = true;
+    }
+    const r = await cdp('Page.captureScreenshot', parametros);
+    const { writeFileSync } = await import('node:fs');
+    writeFileSync(ruta, Buffer.from(r.data, 'base64'));
+  }
+  await cdp('Page.enable');
+  await cdp('Runtime.enable');
+  await medidas(ancho, alto);
+  return { cdp, evaluar, esperar, medidas, captura, cerrar, oir: f => oyentes.add(f) };
+}

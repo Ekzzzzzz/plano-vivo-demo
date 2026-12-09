@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Brisas de Arenisca · Lotes en vivo (demo)</title>
+    <meta name="description" content="Demostración de plano-vivo: el mapa de lotes en vivo de un proyecto ficticio, en 2D y en maqueta 3D, con cotizador." />
+    <meta name="theme-color" content="#16241d" />
+    <!-- ICONOS -->
+    <!-- %SITIO% es la dirección del sitio publicado (variable SITIO_URL al construir; ver scripts/sitio.mjs) -->
+    <link rel="canonical" href="%SITIO%/" />
+    <meta property="og:url" content="%SITIO%/" />
+    <meta property="og:site_name" content="Brisas de Arenisca" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Brisas de Arenisca · Lotes en vivo (demo)" />
+    <meta property="og:description" content="Proyecto ficticio, solo demostración: mapa de lotes en vivo, maqueta 3D y cotizador." />
+  </head>
+  <body>
+    <p class="aviso-demo" role="note"><b>Proyecto ficticio</b>, solo demostración. Arenisca Inmobiliaria no existe.</p>
+
+    <header class="cabecera">
+      <a class="marca" href="#inicio" aria-label="Arenisca Inmobiliaria, inicio">
+        <!-- LOGO -->
+        <span class="logo-texto">
+          <svg class="isotipo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--marca-primario, #c2733f)"/><path d="M6 31c7-6 13-8 20-5s11 3 16-1v12a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6Z" fill="#fff" opacity=".95"/><path d="M6 24c6-5 12-7 19-4s12 3 17-1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><circle cx="33" cy="12" r="4.5" fill="#fff"/></svg>
+          <span><b>Arenisca</b><small>Inmobiliaria</small></span>
+        </span>
+        <!-- /LOGO -->
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#mapa" class="js-abrir" data-vista="mapa">Mapa</a>
+        <a href="#3d" class="js-abrir" data-vista="3d">Maqueta 3D</a>
+        <a href="#proyecto">El proyecto</a>
+      </nav>
+    </header>
+
+    <main id="inicio" class="portada">
+      <section class="hero" aria-labelledby="titulo">
+        <div class="hero-fondo"><!-- FONDO --></div>
+        <div class="hero-velo"></div>
+        <div class="hero-texto">
+          <p class="etiqueta">Condominio de lotes · %ZONA%</p>
+          <h1 id="titulo">Brisas de Arenisca</h1>
+          <p class="bajada">Elige tu lote sobre el plano en vivo, recórrelo en la maqueta 3D y calcula tu cuota al instante.</p>
+          <ul class="cifras" id="cifras" aria-live="polite"><!-- CIFRAS --></ul>
+          <div class="acciones">
+            <a href="#mapa" class="boton boton-acento boton-grande js-abrir" data-vista="mapa">Ver mapa</a>
+            <a href="#3d" class="boton boton-vidrio boton-grande js-abrir" data-vista="3d">Ver en 3D</a>
+            <a href="#proyecto" class="boton boton-linea boton-grande">Conocer el proyecto</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="proyecto" class="seccion proyecto" aria-labelledby="titulo-proyecto">
+        <div class="proyecto-intro">
+          <p class="etiqueta etiqueta-oscura">El proyecto</p>
+          <h2 id="titulo-proyecto">Un barrio entre el mar y los cerros</h2>
+          <p>%LOTES% lotes en dos etapas, con avenida de ingreso y pórtico, plaza central con óvalo, dos parques arbolados, club house y mirador. Financiamiento directo con la inmobiliaria.</p>
+          <ul class="rasgos">
+            <li><b>2</b><span>etapas</span></li>
+            <li><b>%LOTES%</b><span>lotes</span></li>
+            <li><b>4</b><span>áreas verdes</span></li>
+            <li><b>60</b><span>meses para pagar</span></li>
+          </ul>
+        </div>
+        <figure class="lamina"><!-- LAMINA --><figcaption>El masterplan con la disponibilidad del día de la publicación.</figcaption></figure>
+        <div class="galeria" id="galeria" aria-label="Galería del proyecto"></div>
+        <div class="lugares-portada" id="lugares-portada"></div>
+        <div class="proyecto-cta">
+          <a href="#mapa" class="boton boton-acento boton-grande js-abrir" data-vista="mapa">Elegir mi lote</a>
+        </div>
+      </section>
+
+      <footer class="pie">
+        <p><b>Arenisca Inmobiliaria</b> y <b>Brisas de Arenisca</b> son ficticios: es una demostración de <b>plano-vivo</b>, el mapa de lotes que tu equipo actualiza sin programadores.</p>
+        <p class="pequeno">Precios, planos, fotos y personas de esta página son de ejemplo.</p>
+      </footer>
+    </main>
+
+    <!-- La app: Mapa 2D y Maqueta 3D. Se activa con #mapa, #3d o #lote=S1-A-7 -->
+    <section id="app" class="app" aria-label="Mapa de lotes de Brisas de Arenisca" hidden>
+      <div class="lienzo" id="lienzo"></div>
+      <div class="previa" id="previa" aria-hidden="true"></div>
+
+      <div class="barra">
+        <button type="button" class="boton-inicio" id="ir-inicio" aria-label="Volver a la portada">
+          <!-- ISOTIPO --><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--marca-primario, #c2733f)"/><path d="M6 31c7-6 13-8 20-5s11 3 16-1v12a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6Z" fill="#fff" opacity=".95"/><circle cx="33" cy="12" r="4.5" fill="#fff"/></svg><!-- /ISOTIPO -->
+        </button>
+        <div class="vistas" role="group" aria-label="Vista">
+          <button type="button" data-vista="mapa" aria-pressed="true">Mapa</button>
+          <button type="button" data-vista="3d" aria-pressed="false">Maqueta 3D</button>
+        </div>
+        <form class="buscar" id="buscar-form" role="search">
+          <label class="oculto" for="buscar">Buscar lote</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="buscar" type="search" enterkeyhint="search" placeholder="Mz A lote 7" autocomplete="off" />
+        </form>
+      </div>
+
+      <aside class="panel" id="panel" aria-label="Disponibilidad, filtros y lugares">
+        <button type="button" class="asa" id="asa" aria-expanded="false" aria-controls="panel-cuerpo"><span class="oculto">Mostrar filtros y lugares</span></button>
+        <div class="panel-cabeza">
+          <p class="panel-titulo">Mapa de lotes</p>
+          <h2>Brisas de Arenisca</h2>
+          <p class="en-vivo" id="en-vivo"><span class="pulso"></span><span id="en-vivo-texto">Conectando…</span></p>
+        </div>
+        <ul class="conteos" id="conteos" aria-label="Lotes por estado"></ul>
+        <div class="panel-cuerpo" id="panel-cuerpo">
+          <div class="filtro">
+            <label for="f-precio"><span>Precio hasta</span><b id="f-precio-v">Todos</b></label>
+            <input id="f-precio" type="range" min="0" max="1" step="1" value="1" />
+          </div>
+          <div class="filtro">
+            <label for="f-area"><span>Área desde</span><b id="f-area-v">Todas</b></label>
+            <input id="f-area" type="range" min="0" max="1" step="1" value="0" />
+          </div>
+          <div class="chips" role="group" aria-label="Ubicación del lote">
+            <button type="button" class="chip" data-filtro="esquina" aria-pressed="false">Esquina</button>
+            <button type="button" class="chip" data-filtro="frente_parque" aria-pressed="false">Frente a parque</button>
+          </div>
+          <p class="resultado" id="resultado" aria-live="polite"></p>
+          <p class="panel-titulo">Lugares</p>
+          <div class="lista-lugares" id="lista-lugares"></div>
+          <p class="panel-titulo">Etapas</p>
+          <div class="lista-etapas" id="lista-etapas"></div>
+        </div>
+      </aside>
+
+      <aside class="ficha" id="ficha" aria-live="polite" hidden></aside>
+
+      <div class="controles" role="group" aria-label="Cámara">
+        <button type="button" id="zoom-mas" aria-label="Acercar">+</button>
+        <button type="button" id="zoom-menos" aria-label="Alejar">−</button>
+        <button type="button" id="encuadrar" aria-label="Ver todo el proyecto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <p class="cargando" id="cargando" hidden><span class="rueda"></span><span id="cargando-texto">Cargando…</span></p>
+    </section>
+
+    <dialog class="visita" id="visita" aria-labelledby="visita-titulo">
+      <form method="dialog" class="visita-form" id="visita-form" novalidate>
+        <button type="button" class="cerrar" id="visita-cerrar" aria-label="Cerrar">×</button>
+        <p class="panel-titulo" id="visita-lote"></p>
+        <h2 id="visita-titulo">Agendar visita</h2>
+        <p class="pequeno">Es una demostración: no escribas datos reales.</p>
+        <label>Nombre<input name="nombre" required minlength="2" maxlength="80" autocomplete="off" /></label>
+        <label>Teléfono o correo<input name="contacto" required minlength="5" maxlength="120" autocomplete="off" /></label>
+        <label>Fecha de la visita<input name="fecha" type="date" required /></label>
+        <label>Mensaje (opcional)<textarea name="mensaje" rows="3" maxlength="500"></textarea></label>
+        <p class="visita-estado" id="visita-estado" role="status"></p>
+        <button type="submit" class="boton boton-acento boton-grande" id="visita-enviar">Agendar visita</button>
+      </form>
+    </dialog>
+
+    <noscript><p class="sin-js">Para ver el mapa de lotes, activa JavaScript.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,486 @@
+{
+  "proyecto": "brisas-de-arenisca",
+  "exportado_en": null,
+  "filas": [
+    {
+      "fila": 2,
+      "codigo": "S1-A-1",
+      "estado": "disponible",
+      "area_m2": 205.5,
+      "precio_contado": 97800,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 19600,
+          "cuota": 6516.67
+        },
+        {
+          "meses": 24,
+          "inicial": 19600,
+          "cuota": 3258.33
+        },
+        {
+          "meses": 36,
+          "inicial": 19600,
+          "cuota": 2172.22
+        },
+        {
+          "meses": 48,
+          "inicial": 19600,
+          "cuota": 1629.17
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 3,
+      "codigo": "S1-A-10",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 4,
+      "codigo": "S1-A-11",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 5,
+      "codigo": "S1-A-12",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 6,
+      "codigo": "S1-A-13",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 7,
+      "codigo": "S1-A-14",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 8,
+      "codigo": "S1-A-15",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 9,
+      "codigo": "S1-A-16",
+      "estado": "disponible",
+      "area_m2": 205.5,
+      "precio_contado": 97800,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 19600,
+          "cuota": 6516.67
+        },
+        {
+          "meses": 24,
+          "inicial": 19600,
+          "cuota": 3258.33
+        },
+        {
+          "meses": 36,
+          "inicial": 19600,
+          "cuota": 2172.22
+        },
+        {
+          "meses": 48,
+          "inicial": 19600,
+          "cuota": 1629.17
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 10,
+      "codigo": "S1-A-2",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 11,
+      "codigo": "S1-A-3",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 12,
+      "codigo": "S1-A-4",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 13,
+      "codigo": "S1-A-5",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 14,
+      "codigo": "S1-A-6",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 15,
+      "codigo": "S1-A-7",
+      "estado": "disponible",
+      "area_m2": 213.5,
+      "precio_contado": 82600,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 16500,
+          "cuota": 5508.33
+        },
+        {
+          "meses": 24,
+          "inicial": 16500,
+          "cuota": 2754.17
+        },
+        {
+          "meses": 36,
+          "inicial": 16500,
+          "cuota": 1836.11
+        },
+        {
+          "meses": 48,
+          "inicial": 16500,
+          "cuota": 1377.08
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 16,
+      "codigo": "S1-A-8",
+      "estado": "disponible",
+      "area_m2": 205.5,
+      "precio_contado": 85800,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 17200,
+          "cuota": 5716.67
+        },
+        {
+          "meses": 24,
+          "inicial": 17200,
+          "cuota": 2858.33
+        },
+        {
+          "meses": 36,
+          "inicial": 17200,
+          "cuota": 1905.56
+        },
+        {
+          "meses": 48,
+          "inicial": 17200,
+          "cuota": 1429.17
+        }
+      ],
+      "nota": null
+    },
+    {
+      "fila": 17,
+      "codigo": "S1-A-9",
+      "estado": "disponible",
+      "area_m2": 205.5,
+      "precio_contado": 85800,
+      "planes": [
+        {
+          "meses": 12,
+          "inicial": 17200,
+          "cuota": 5716.67
+        },
+        {
+          "meses": 24,
+          "inicial": 17200,
+          "cuota": 2858.33
+        },
+        {
+          "meses": 36,
+          "inicial": 17200,
+          "cuota": 1905.56
+        },
+        {
+          "meses": 48,
+          "inicial": 17200,
+          "cuota": 1429.17
+        }
+      ],
+      "nota": null
+    }
+  ]
+}

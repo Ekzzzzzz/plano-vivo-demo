@@ -1,0 +1,18 @@
+{
+  "name": "@plano-vivo/web",
+  "private": true,
+  "type": "module",
+  "description": "Sitio público: el mapa de lotes (Vite + TypeScript + MapLibre).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/presupuesto.mjs dist",
+    "build:sustituto": "node pruebas/sustituto/generar.mjs && tsc --noEmit && PLANO_SUSTITUTO=1 vite build --outDir .tmp/dist-sustituto --emptyOutDir && node scripts/presupuesto.mjs .tmp/dist-sustituto",
+    "preview": "vite preview",
+    "prueba": "tsc --noEmit && node --test pruebas/*.test.mjs"
+  },
+  "devDependencies": {
+    "maplibre-gl": "6.19.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

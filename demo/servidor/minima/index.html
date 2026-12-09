@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Página mínima de medición</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 16px; color: #1d2a2a; }
+  code { background: #eef2f1; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>Página mínima de medición</h1>
+<p>Hace lo que el plan pide a la web pública para la frescura (≤ 15 s): pide <code>/api/mapa/…</code> con
+<code>If-None-Match</code> cada 5 s mientras la pestaña está visible y al volver al primer plano, se queda con lo
+último válido si algo falla, y expone <code>dataset.revision</code> y <code>window.planoVivo</code>.
+Solo la usa <code>demo/medir-actualizacion.mjs</code> mientras la web integrada no tenga los ganchos.</p>
+<p>Revisión aplicada: <strong id="revision">—</strong> · lotes: <strong id="lotes">—</strong></p>
+<script type="module">
+  const proyecto = new URLSearchParams(location.search).get('proyecto') ?? 'brisas-de-arenisca';
+  const url = `/api/mapa/${proyecto}`;
+  let mapa = null;
+  let etag = null;
+  let pidiendo = false;
+
+  async function actualizar() {
+    if (pidiendo) return;
+    pidiendo = true;
+    try {
+      const respuesta = await fetch(url, { cache: 'no-store', headers: etag ? { 'if-none-match': etag } : {} });
+      if (respuesta.status === 304) return;
+      if (!respuesta.ok) return; // se queda con lo último válido
+      const nuevo = await respuesta.json();
+      if (!nuevo || nuevo.v !== 2 || typeof nuevo.lotes !== 'object') return;
+      if (mapa && nuevo.revision < mapa.revision) return; // nunca retrocede
+      mapa = nuevo;
+      etag = respuesta.headers.get('etag');
+      document.documentElement.dataset.revision = String(mapa.revision);
+      document.getElementById('revision').textContent = String(mapa.revision);
+      document.getElementById('lotes').textContent = String(Object.keys(mapa.lotes).length);
+    } catch {
+      // sin red: se queda con lo último válido
+    } finally {
+      pidiendo = false;
+    }
+  }
+
+  window.planoVivo = {
+    estado: id => mapa?.lotes[id]?.[0] ?? null,
+    precio: id => mapa?.lotes[id]?.[2] ?? null,
+    revision: () => mapa?.revision ?? null,
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') actualizar(); });
+  setInterval(() => { if (document.visibilityState === 'visible') actualizar(); }, 5000);
+  actualizar();
+</script>
+</body>
+</html>

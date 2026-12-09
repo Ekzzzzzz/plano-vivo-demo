@@ -1,0 +1,2113 @@
+{
+ "proyecto": {
+  "proyecto": "brisas-de-arenisca",
+  "nombre": "Brisas de Arenisca",
+  "campos": {
+   "disponible": [
+    "estado",
+    "area_m2",
+    "precio_contado",
+    "planes"
+   ],
+   "separado": [
+    "estado",
+    "area_m2"
+   ],
+   "vendido": [
+    "estado"
+   ]
+  }
+ },
+ "sectores": [
+  {
+   "sector": "S1",
+   "aprobado": true
+  },
+  {
+   "sector": "S2",
+   "aprobado": true
+  }
+ ],
+ "lotes": [
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "1",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "4",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "5",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "6",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "9",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "A",
+   "lote": "10",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "1",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "4",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "5",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "6",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "9",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "B",
+   "lote": "10",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "1",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "4",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "5",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "6",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "9",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "C",
+   "lote": "10",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "1",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "4",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "5",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "6",
+   "estado": "vendido",
+   "area_m2": 128.5,
+   "precio_contado": 48800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9760,
+     "cuota": 3253.33
+    },
+    {
+     "meses": 24,
+     "inicial": 9760,
+     "cuota": 1626.67
+    },
+    {
+     "meses": 36,
+     "inicial": 9760,
+     "cuota": 1084.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 52100,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10420,
+     "cuota": 3473.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10420,
+     "cuota": 1736.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10420,
+     "cuota": 1157.78
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 55300,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11060,
+     "cuota": 3686.67
+    },
+    {
+     "meses": 24,
+     "inicial": 11060,
+     "cuota": 1843.33
+    },
+    {
+     "meses": 36,
+     "inicial": 11060,
+     "cuota": 1228.89
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "9",
+   "estado": "vendido",
+   "area_m2": 154,
+   "precio_contado": 58500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 11700,
+     "cuota": 3900
+    },
+    {
+     "meses": 24,
+     "inicial": 11700,
+     "cuota": 1950
+    },
+    {
+     "meses": 36,
+     "inicial": 11700,
+     "cuota": 1300
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S1",
+   "manzana": "D",
+   "lote": "10",
+   "estado": "disponible",
+   "area_m2": 120,
+   "precio_contado": 45600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9120,
+     "cuota": 3040
+    },
+    {
+     "meses": 24,
+     "inicial": 9120,
+     "cuota": 1520
+    },
+    {
+     "meses": 36,
+     "inicial": 9120,
+     "cuota": 1013.33
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "1",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "4",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "5",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "6",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "9",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "E",
+   "lote": "10",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "1",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "4",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "5",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "6",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "9",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "F",
+   "lote": "10",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "1",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "4",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "5",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "6",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "9",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "G",
+   "lote": "10",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "1",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "2",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "3",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "4",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "5",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "6",
+   "estado": "disponible",
+   "area_m2": 128.5,
+   "precio_contado": 43700,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8740,
+     "cuota": 2913.33
+    },
+    {
+     "meses": 24,
+     "inicial": 8740,
+     "cuota": 1456.67
+    },
+    {
+     "meses": 36,
+     "inicial": 8740,
+     "cuota": 971.11
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "7",
+   "estado": "disponible",
+   "area_m2": 137,
+   "precio_contado": 46600,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9320,
+     "cuota": 3106.67
+    },
+    {
+     "meses": 24,
+     "inicial": 9320,
+     "cuota": 1553.33
+    },
+    {
+     "meses": 36,
+     "inicial": 9320,
+     "cuota": 1035.56
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "8",
+   "estado": "separado",
+   "area_m2": 145.5,
+   "precio_contado": 49500,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 9900,
+     "cuota": 3300
+    },
+    {
+     "meses": 24,
+     "inicial": 9900,
+     "cuota": 1650
+    },
+    {
+     "meses": 36,
+     "inicial": 9900,
+     "cuota": 1100
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "9",
+   "estado": "disponible",
+   "area_m2": 154,
+   "precio_contado": 52400,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 10480,
+     "cuota": 3493.33
+    },
+    {
+     "meses": 24,
+     "inicial": 10480,
+     "cuota": 1746.67
+    },
+    {
+     "meses": 36,
+     "inicial": 10480,
+     "cuota": 1164.44
+    }
+   ],
+   "nota": null
+  },
+  {
+   "sector": "S2",
+   "manzana": "H",
+   "lote": "10",
+   "estado": "vendido",
+   "area_m2": 120,
+   "precio_contado": 40800,
+   "planes": [
+    {
+     "meses": 12,
+     "inicial": 8160,
+     "cuota": 2720
+    },
+    {
+     "meses": 24,
+     "inicial": 8160,
+     "cuota": 1360
+    },
+    {
+     "meses": 36,
+     "inicial": 8160,
+     "cuota": 906.67
+    }
+   ],
+   "nota": null
+  }
+ ]
+}

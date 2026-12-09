@@ -1,0 +1,44 @@
+{
+  "proyecto": "brisas-de-arenisca",
+  "sector": "S1",
+  "crs": "EPSG:32718",
+  "unidades": "m",
+  "hitos": [
+    {
+      "id": "esquina-suroeste",
+      "plano": [
+        62,
+        318
+      ],
+      "destino": [
+        445548.243,
+        8384588.057
+      ],
+      "uso": "ajuste"
+    },
+    {
+      "id": "esquina-este",
+      "plano": [
+        438,
+        39
+      ],
+      "destino": [
+        445996.528,
+        8384722.577
+      ],
+      "uso": "ajuste"
+    },
+    {
+      "id": "ovalo-central",
+      "plano": [
+        250,
+        81
+      ],
+      "destino": [
+        445805.66,
+        8384746.979
+      ],
+      "uso": "verificacion"
+    }
+  ]
+}

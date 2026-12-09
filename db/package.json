@@ -1,0 +1,18 @@
+{
+  "name": "@plano-vivo/db",
+  "private": true,
+  "type": "module",
+  "description": "Esquema SQL del catálogo de lotes y sus pruebas en PGlite y PostgreSQL 17.",
+  "scripts": {
+    "prueba": "npm run prueba:pglite && node --test --test-isolation=none postgres17.test.mjs revision-segunda-opinion.test.mjs",
+    "prueba:pglite": "node --test --test-isolation=none pruebas.mjs && npm run prueba:segunda-opinion",
+    "prueba:segunda-opinion": "node --test --test-isolation=none segunda-opinion.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.0"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "pg": "8.23.1"
+  }
+}

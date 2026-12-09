@@ -1,0 +1,7 @@
+{
+  "name": "@plano-vivo/planos",
+  "private": true,
+  "scripts": {
+    "prueba": "python3.14 -B -m unittest discover -s pruebas"
+  }
+}

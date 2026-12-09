@@ -1,0 +1,15 @@
+{
+  "name": "@plano-vivo/plantilla",
+  "private": true,
+  "type": "module",
+  "description": "Núcleo compartido de la plantilla Excel/CSV: reglas, lectores y validador (navegador y Node).",
+  "exports": {
+    "./reglas": "./reglas.ts",
+    "./leer-csv": "./leer-csv.ts",
+    "./formato.json": "./formato.json"
+  },
+  "scripts": {
+    "prueba": "node --test --test-isolation=none pruebas/validar.test.ts",
+    "prueba:segunda-opinion": "node --test --test-isolation=none pruebas/segunda-opinion.test.ts"
+  }
+}

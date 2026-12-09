@@ -1,0 +1,8 @@
+{
+  "centro": [-75.503, -14.6095],
+  "rumbo": 20,
+  "cota_plataforma_m": 288,
+  "radio_plataforma_m": 520,
+  "zona": "Pampa desértica al sur de Ica (costa sur del Perú), entre los valles de Ica y Río Grande",
+  "justificacion": "Pampa de arena y grava sin construcciones, caminos ni chacras a menos de 2 km (revisado en Sentinel-2 y OpenStreetMap, dic-2026); casi plana (13 m de desnivel en 1 km, se aplana a 288 m) y con cerros de hasta 648 m a 2–5 km para el fondo del 3D. Sin pueblos ni caminos a menos de 6 km, lejos de los valles cultivados y fuera de áreas protegidas (también fuera de la zona de reserva arqueológica de Nasca, según OSM); un desierto genérico que no se reconoce como un lugar concreto."
+}

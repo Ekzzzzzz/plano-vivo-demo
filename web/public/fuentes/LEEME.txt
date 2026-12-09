@@ -1,0 +1,2 @@
+Glifos de Noto Sans (Regular y Medium, rango 0-255: latín con tildes, ñ, ° y ·) para los nombres del mapa.
+Noto Sans: SIL Open Font License 1.1 (https://openfontlicense.org). Glifos en formato PBF de protomaps/basemaps-assets.

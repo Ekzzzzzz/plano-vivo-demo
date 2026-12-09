@@ -1,0 +1,23 @@
+{
+  "name": "plano-vivo",
+  "private": true,
+  "type": "module",
+  "description": "Mapa de lotes en vivo para proyectos inmobiliarios: sitio público, panel, borde, base y planos.",
+  "workspaces": [
+    "web",
+    "admin",
+    "borde",
+    "db",
+    "compartido/plantilla",
+    "planos"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run build -w web && npm run build -w admin",
+    "demo": "node demo/servidor/iniciar.mjs",
+    "demo:medir": "node demo/medir-actualizacion.mjs",
+    "test": "npm run build && node --test \"pruebas/*.test.mjs\" && npm run prueba --workspaces --if-present"
+  }
+}

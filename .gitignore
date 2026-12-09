@@ -1,0 +1,26 @@
+# Dependencias y builds
+node_modules/
+dist/
+.vite/
+
+# Temporales de pruebas y mediciones (Postgres de prueba, salidas del conversor, perfiles de Chrome)
+.tmp/
+
+# Secretos: nunca al repo (usar .env.ejemplo, sin valores)
+.env
+.env.*
+!.env.ejemplo
+
+# Archivos del cliente: no viajan en git
+*.pdf
+*.dxf
+*.dwg
+*.xlsx
+*.xls
+!**/ejemplos/**/*.xlsx
+
+# Sistema y editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

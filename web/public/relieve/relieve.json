@@ -1,0 +1,26 @@
+{
+  "tiles": [
+    "/relieve/{z}/{x}/{y}.png"
+  ],
+  "encoding": "terrarium",
+  "tileSize": 256,
+  "minzoom": 10,
+  "maxzoom": 12,
+  "bounds": [
+    -75.56798,
+    -14.67281,
+    -75.43802,
+    -14.54619
+  ],
+  "cota_plataforma_m": 288,
+  "radio_plataforma_m": 520,
+  "cobertura_km": {
+    "10": 12.0,
+    "11": 7.0,
+    "12": 7.0
+  },
+  "nota": "Rutas relativas al sitio (anteponer location.origin para MapLibre). bounds = la cobertura de z12; todas las teselas que tocan bounds existen en cada zoom. Las de z10 y z11 cubren más (cobertura_km y teselas enteras), así que el fondo lejano también tiene cerros. Más allá de ~30 km no hay relieve: conviene limitar la cámara (maxBounds) o usar niebla.",
+  "atribucion": "Elevación: producido con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados. Modificado para esta demo (plataforma aplanada).",
+  "teselas": 10,
+  "peso_bytes": 316068
+}

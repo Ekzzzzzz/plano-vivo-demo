@@ -1,0 +1,12 @@
+{
+  "name": "@plano-vivo/borde",
+  "private": true,
+  "type": "module",
+  "description": "Pages Functions (/api/mapa, /api/medios, /api/visitas) detrás de una interfaz de datos, y su SQL.",
+  "scripts": {
+    "prueba": "tsc --noEmit -p . && node --test pruebas/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

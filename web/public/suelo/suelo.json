@@ -1,0 +1,120 @@
+{
+  "v": 1,
+  "tipo": "imagenes",
+  "capas": [
+    {
+      "id": "lejos",
+      "url": "/suelo/lejos.webp",
+      "ancho": 2048,
+      "alto": 2048,
+      "m_por_px": 11.719,
+      "coordenadas": [
+        [
+          -75.614399,
+          -14.500975
+        ],
+        [
+          -75.391601,
+          -14.500975
+        ],
+        [
+          -75.391601,
+          -14.718025
+        ],
+        [
+          -75.614399,
+          -14.718025
+        ]
+      ],
+      "caja": [
+        -75.614399,
+        -14.718025,
+        -75.391601,
+        -14.500975
+      ],
+      "peso_bytes": 178772
+    },
+    {
+      "id": "medio",
+      "url": "/suelo/medio.webp",
+      "ancho": 2048,
+      "alto": 2048,
+      "m_por_px": 2.93,
+      "coordenadas": [
+        [
+          -75.53085,
+          -14.582369
+        ],
+        [
+          -75.47515,
+          -14.582369
+        ],
+        [
+          -75.47515,
+          -14.636631
+        ],
+        [
+          -75.53085,
+          -14.636631
+        ]
+      ],
+      "caja": [
+        -75.53085,
+        -14.636631,
+        -75.47515,
+        -14.582369
+      ],
+      "peso_bytes": 106426
+    },
+    {
+      "id": "cerca",
+      "url": "/suelo/cerca.webp",
+      "ancho": 2048,
+      "alto": 2048,
+      "m_por_px": 0.781,
+      "coordenadas": [
+        [
+          -75.510427,
+          -14.602265
+        ],
+        [
+          -75.495573,
+          -14.602265
+        ],
+        [
+          -75.495573,
+          -14.616735
+        ],
+        [
+          -75.510427,
+          -14.616735
+        ]
+      ],
+      "caja": [
+        -75.510427,
+        -14.616735,
+        -75.495573,
+        -14.602265
+      ],
+      "peso_bytes": 26650
+    }
+  ],
+  "orden": "de abajo hacia arriba: lejos, medio, cerca (cada una encaja dentro de la anterior; mismos colores, sin costuras)",
+  "zoom_sugerido": {
+    "lejos": [
+      0,
+      24
+    ],
+    "medio": [
+      12.5,
+      24
+    ],
+    "cerca": [
+      14.5,
+      24
+    ]
+  },
+  "fondo": "#d9c7a6",
+  "atribucion": "Fondo generado para esta demo a partir del relieve de Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA.",
+  "peso_total_bytes": 311848
+}

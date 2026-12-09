@@ -1,0 +1,44 @@
+{
+  "proyecto": "brisas-de-arenisca",
+  "sector": "S1",
+  "crs": "EPSG:4326",
+  "unidades": "m",
+  "hitos": [
+    {
+      "id": "esquina-oeste",
+      "plano": [
+        445737.202,
+        8384519.756
+      ],
+      "destino": [
+        -75.50383259,
+        -14.61207106
+      ],
+      "uso": "ajuste"
+    },
+    {
+      "id": "esquina-este",
+      "plano": [
+        445827.622,
+        8384531.715
+      ],
+      "destino": [
+        -75.50299282,
+        -14.61196474
+      ],
+      "uso": "ajuste"
+    },
+    {
+      "id": "alineamiento-sur",
+      "plano": [
+        445813.35,
+        8384492.231
+      ],
+      "destino": [
+        -75.50312614,
+        -14.61232046
+      ],
+      "uso": "verificacion"
+    }
+  ]
+}
