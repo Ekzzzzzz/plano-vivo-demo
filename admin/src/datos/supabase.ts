@@ -91,6 +91,19 @@ export class DatosSupabase implements Datos {
     return this.llamar<T[]>(`/rest/v1/${nombre}?${new URLSearchParams(consulta)}`, { method: 'GET' });
   }
 
+  private async catalogo<T, K extends keyof T & string>(tabla: string, proyecto: string, columnas: string,
+    clave: K, orden: 'asc' | 'desc'): Promise<T[]> {
+    const filas: T[] = [];
+    const consulta: Record<string, string> = { select: columnas, proyecto: `eq.${proyecto}`, order: `${clave}.${orden}`, limit: '1000' };
+    for (;;) {
+      const pagina = await this.tabla<T>(tabla, consulta);
+      if (!pagina.length) return filas;
+      filas.push(...pagina);
+      // Se avanza por una clave única aunque el servidor tenga un límite inferior al solicitado.
+      consulta[clave] = `${orden === 'asc' ? 'gt' : 'lt'}.${pagina[pagina.length - 1][clave]}`;
+    }
+  }
+
   async entrar(correo: string, clave: string): Promise<Sesion> {
     const respuesta = await this.llamar<{ access_token: string; user: { id: string; email: string } }>(
       '/auth/v1/token?grant_type=password',
@@ -118,11 +131,8 @@ export class DatosSupabase implements Datos {
   }
 
   lotes(proyecto: string): Promise<Lote[]> {
-    return this.tabla<Lote>('lotes', {
-      select: 'codigo,sector,manzana,lote,estado,area_m2,precio_contado,planes,nota,revision',
-      proyecto: `eq.${proyecto}`,
-      order: 'codigo.asc',
-    });
+    return this.catalogo<Lote, 'codigo'>('lotes', proyecto,
+      'codigo,sector,manzana,lote,estado,area_m2,precio_contado,planes,nota,revision', 'codigo', 'asc');
   }
 
   guardarLote(proyecto: string, codigo: string, revision: number, cambios: Cambios): Promise<ResultadoGuardar> {
@@ -143,7 +153,7 @@ export class DatosSupabase implements Datos {
     const ruta = `${encodeURIComponent(proyecto)}/${encodeURIComponent(archivo)}`;
     await this.llamar(`/storage/v1/object/${this.config.bucket}/${ruta}`, {
       method: 'POST',
-      headers: { 'content-type': 'image/webp', 'cache-control': 'max-age=31536000' },
+      headers: { 'content-type': 'image/webp', 'cache-control': 'max-age=0' },
       body: imagen,
     });
     return `${this.config.publico}/storage/v1/object/public/${this.config.bucket}/${ruta}`;
@@ -156,19 +166,30 @@ export class DatosSupabase implements Datos {
     });
   }
 
-  quitarMedio(proyecto: string, id: number): Promise<boolean> {
-    return this.rpc('quitar_medio', { p_proyecto: proyecto, p_id: id });
+  async quitarMedio(proyecto: string, id: number): Promise<boolean> {
+    const args = { p_proyecto: proyecto, p_id: id };
+    const baja = await this.rpc<{ archivo: string | null } | null>('preparar_baja_medio', args);
+    if (!baja) return false;
+    if (baja.archivo) {
+      const ruta = [proyecto, baja.archivo].map(encodeURIComponent).join('/');
+      try {
+        await this.llamar(`/storage/v1/object/${this.config.bucket}/${ruta}`, { method: 'DELETE' });
+      } catch (error) {
+        if (!(error instanceof ErrorDatos && ['NoSuchKey', 'not_found'].includes(error.codigo))) throw error;
+      }
+      await this.rpc('quitar_medio', args);
+    }
+    return true;
   }
 
   medios(proyecto: string): Promise<Medio[]> {
-    return this.tabla<Medio>('medios', {
-      select: 'id,proyecto,destino,clave,url,titulo,ancho,alto,creado_en', proyecto: `eq.${proyecto}`, order: 'id.desc',
-    });
+    return this.catalogo<Medio, 'id'>('medios', proyecto,
+      'id,proyecto,destino,clave,url,titulo,ancho,alto,creado_en', 'id', 'desc');
   }
 
-  visitas(proyecto: string): Promise<Visita[]> {
-    return this.tabla<Visita>('visitas', {
-      select: 'id,proyecto,lote,nombre,contacto,fecha,mensaje,creado_en', proyecto: `eq.${proyecto}`, order: 'fecha.asc,id.asc',
-    });
+  async visitas(proyecto: string): Promise<Visita[]> {
+    const visitas = await this.catalogo<Visita, 'id'>('visitas', proyecto,
+      'id,proyecto,lote,nombre,contacto,fecha,mensaje,creado_en', 'id', 'asc');
+    return visitas.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
   }
 }

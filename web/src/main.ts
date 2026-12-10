@@ -25,12 +25,30 @@ vivo.addEventListener("cambio", (e) => {
 });
 
 // --- galería y lugares de "Conocer el proyecto" ---
+// Se pintan recién cuando la sección entra en pantalla (al bajar desde la portada): si no, el navegador adelanta sus
+// fotos (más de 1 MB) mientras se carga la primera pantalla, aunque lleven loading="lazy".
 let galeriaHecha = "";
+let mediosPendientes: Medios | null = null;
+let seccionCerca = false;
+new IntersectionObserver((entradas, obs) => {
+  // la sección empieza justo en el borde inferior de la portada: "tocar el borde" (ratio 0) no cuenta
+  if (!entradas.some((e) => e.isIntersecting && e.intersectionRatio > 0)) return;
+  seccionCerca = true;
+  obs.disconnect();
+  if (mediosPendientes) galeria(mediosPendientes);
+}, { threshold: [0, 0.01] }).observe($("proyecto"));
+
 function galeria(m: Medios): void {
+  mediosPendientes = m;
+  if (!seccionCerca) return;
   const clave = JSON.stringify([m.proyecto, m.lugares]);
   if (clave === galeriaHecha) return;
   galeriaHecha = clave;
-  $("galeria").innerHTML = m.proyecto.map((f, i) => `<figure class="${i === 0 ? "ancha" : ""}"><img src="${escapar(f.url)}" ${f.srcset ? `srcset="${escapar(f.srcset)}" sizes="(min-width: 900px) 50vw, 100vw"` : ""} ${f.ancho && f.alto ? `width="${f.ancho}" height="${f.alto}"` : ""} alt="${escapar(f.titulo ?? "")}" loading="lazy" decoding="async" /><figcaption>${escapar(f.titulo ?? "")}</figcaption></figure>`).join("");
+  // ancho y alto llegan del manifiesto de medios: solo enteros positivos van al HTML
+  const medida = (n: unknown) => (Number.isInteger(n) && (n as number) > 0 ? (n as number) : 0);
+  // la primera foto ocupa todo el ancho en el celular (dos tercios en escritorio); las demás, media columna o un tercio
+  const tamano = (i: number) => (i === 0 ? "(min-width: 900px) 66vw, 100vw" : "(min-width: 900px) 33vw, 50vw");
+  $("galeria").innerHTML = m.proyecto.map((f, i) => `<figure class="${i === 0 ? "ancha" : ""}"><img src="${escapar(f.url)}" ${f.srcset ? `srcset="${escapar(f.srcset)}" sizes="${tamano(i)}"` : ""} ${medida(f.ancho) && medida(f.alto) ? `width="${medida(f.ancho)}" height="${medida(f.alto)}"` : ""} alt="${escapar(f.titulo ?? "")}" loading="lazy" decoding="async" /><figcaption>${escapar(f.titulo ?? "")}</figcaption></figure>`).join("");
   const lugares = Object.entries(m.lugares);
   $("lugares-portada").innerHTML = lugares.length ? `<h3>Lugares del proyecto</h3><ul>${lugares.map(([id, f]) => `<li><img src="${escapar(f.url)}" alt="" loading="lazy" decoding="async" width="320" height="200" /><a href="#mapa" class="js-abrir" data-vista="3d" data-lugar="${escapar(id)}">${escapar(f.titulo ?? id)}</a></li>`).join("")}</ul>` : "";
 }

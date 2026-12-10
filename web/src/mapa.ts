@@ -7,6 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { suelo } from "virtual:recursos";
 import { COLOR, ESTADO } from "./colores";
+import { COLOR_FONDO, fuenteSuelo } from "./suelo";
 import { caja, mpp, vistaGeneral, type Vista } from "./geo";
 import type { Lugar, Plano, Punto } from "./tipos";
 import type { Vivo } from "./vivo";
@@ -84,7 +85,10 @@ export class Mapa {
       lotes: { type: "geojson", promoteId: "id", data: this.geoLotes() },
       etiquetas: { type: "geojson", data: this.geoEtiquetas() },
     };
-    if (suelo?.tipo === "teselas") {
+    const pintado = fuenteSuelo();
+    if (pintado) {
+      fuentes.suelo = pintado;
+    } else if (suelo?.tipo === "teselas") {
       fuentes.suelo = { type: "raster", tiles: suelo.tiles, tileSize: suelo.tileSize, minzoom: suelo.minzoom, maxzoom: suelo.maxzoom,
                         ...(suelo.bounds ? { bounds: suelo.bounds as [number, number, number, number] } : {}), attribution: suelo.atribucion };
     } else if (suelo?.tipo === "imagen") {
@@ -110,10 +114,10 @@ export class Mapa {
         glyphs: `${location.origin}/fuentes/{fontstack}/{range}.pbf`,
         sources: fuentes,
         layers: [
-          { id: "fondo", type: "background", paint: { "background-color": COLOR.arena } },
-          ...(fuentes.suelo ? [{ id: "suelo", type: "raster" as const, source: "suelo", paint: { "raster-fade-duration": 0, "raster-resampling": "linear" as const } }] : []),
+          { id: "fondo", type: "background", paint: { "background-color": COLOR_FONDO ?? COLOR.arena } },
+          ...(fuentes.suelo ? [{ id: "suelo", type: "raster" as const, source: "suelo", paint: { "raster-fade-duration": 120, "raster-resampling": "linear" as const } }] : []),
           { id: "limite", type: "fill", source: "plano", filter: capa("limite"),
-            paint: { "fill-color": COLOR.limite, "fill-opacity": fuentes.suelo ? 0.55 : 1 } },
+            paint: { "fill-color": COLOR.limite, "fill-opacity": fuentes.suelo ? 0.22 : 1 } },
           { id: "limite-borde", type: "line", source: "plano", filter: capa("limite"),
             paint: { "line-color": "#c9bfa9", "line-width": 1.2, "line-dasharray": [4, 3] } },
           { id: "calles", type: "line", source: "plano", filter: capa("calle"),
@@ -165,6 +169,10 @@ export class Mapa {
     // la misma cámara que el plano SVG previo (centrada en lo que dejan libre los paneles)
     this.mapa.jumpTo({ center: vista.centro, zoom: vista.zoom, bearing: vista.rumbo, padding: vista.padding });
     this.mapa.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 90 }), "bottom-left");
+
+    // Gancho para las capturas y los renders de demo/marca/renders.mjs: con ?render en la dirección, la cámara queda
+    // a mano en window.__mapa (en desarrollo ya la expone app.ts)
+    if (/[?&]render\b/.test(location.search)) Object.assign(window, { __mapa: this });
 
     this.listo = new Promise((ok) => this.mapa.once("style.load", () => ok()));
     void this.listo.then(() => {
@@ -283,6 +291,7 @@ export class Mapa {
     if (this.cargado && this.elegido) this.mapa.setFeatureState({ source: "lotes", id: this.elegido }, { elegido: false });
     this.elegido = id;
     if (this.cargado && id) this.mapa.setFeatureState({ source: "lotes", id }, { elegido: true });
+    if (id) for (const t of document.querySelectorAll(".lugar-tarjeta")) t.remove();
     this.maqueta?.marcar(id);
   }
 
@@ -298,7 +307,7 @@ export class Mapa {
     for (const id of this.apagados) this.mapa.setFeatureState({ source: "lotes", id }, { apagado: true });
   }
 
-  private margen(): maplibregl.PaddingOptions {
+  private margen(): Vista["padding"] {
     const l = this.o.libre();
     return { top: l.top, left: l.left, right: l.right, bottom: l.bottom };
   }
@@ -306,8 +315,16 @@ export class Mapa {
   irA(id: string, animar = true): void {
     const l = this.o.plano.lotes.find((x) => x.id === id);
     if (!l) return;
-    const destino: maplibregl.JumpToOptions = { center: l.c, zoom: this.es3d ? 18.2 : ZOOM_LOTE, padding: this.margen() };
-    if (this.es3d) destino.pitch = 60;
+    const padding = this.margen();
+    const m = this.mapa;
+    const W = m.getContainer().clientWidth, H = m.getContainer().clientHeight;
+    let destino: maplibregl.JumpToOptions = { center: l.c, zoom: this.es3d ? 18.2 : ZOOM_LOTE, padding, pitch: this.es3d ? 60 : 0 };
+    if (this.es3d && this.maqueta && padding.bottom > H * 0.35) {
+      // Con la hoja del celular abajo, el relieve + un padding tan grande dejan sin dibujar el centro de la vista
+      // (teselas que MapLibre no pide). Se encuadra sin padding: el centro se corre para que el lote quede en lo libre.
+      const fx = (padding.left + W - padding.right) / 2, fy = (padding.top + H - padding.bottom) / 2;
+      destino = this.maqueta.centrar(l.c, [fx, fy], { zoom: 17.9, pitch: 52, bearing: m.getBearing() });
+    }
     if (animar) this.mapa.flyTo({ ...destino, duration: 1300, essential: true });
     else this.mapa.jumpTo(destino);
   }
@@ -315,9 +332,8 @@ export class Mapa {
   encuadrar(animar = true): void {
     const c = this.mapa.getContainer();
     const v = vistaGeneral(this.o.plano, c.clientWidth, c.clientHeight, this.o.libre());
-    if (this.es3d) {
-      const g = this.o.plano.camaras.general;
-      this.mapa.flyTo({ center: g.centro, zoom: g.zoom - (c.clientWidth < 700 ? 0.9 : 0), pitch: g.pitch, bearing: g.rumbo, padding: v.padding, duration: animar ? 1600 : 0, essential: true });
+    if (this.es3d && this.maqueta) {
+      this.mapa.flyTo({ ...this.maqueta.camaraGeneral(this.margen()), duration: animar ? 1600 : 0, essential: true });
       return;
     }
     const opts = { center: v.centro, zoom: v.zoom, bearing: v.rumbo, pitch: 0, padding: v.padding };
@@ -333,7 +349,8 @@ export class Mapa {
   }
 
   volarA(lugar: Lugar): void {
-    const zoom = this.es3d ? 17.6 : 17.8;
+    // en 3D, más cerca de lo chico (pórtico, club, mirador) que de un parque
+    const zoom = this.es3d ? ({ acceso: 18.4, club: 18.2, mirador: 18.2, plaza: 17.9 } as Record<string, number>)[lugar.tipo] ?? 17.6 : 17.8;
     this.mapa.flyTo({ center: lugar.c, zoom, pitch: this.es3d ? 62 : 0, bearing: this.es3d ? this.mapa.getBearing() + 25 : this.mapa.getBearing(),
                       padding: this.margen(), duration: 2200, essential: true });
     this.resaltarLugar(lugar.id);
@@ -357,7 +374,7 @@ export class Mapa {
       this.popup.remove();
       this.mapa.setPixelRatio(Math.min(window.devicePixelRatio || 1, DENSIDAD_MAX));
       m.activar(this.elegido);
-      if (vuelo) await m.vuelo(this.margen(), this.mapa.getContainer().clientWidth < 700);
+      if (vuelo) await m.vuelo(this.margen());
     } else {
       if (!this.es3d) return;
       this.es3d = false;
@@ -387,6 +404,38 @@ export class Mapa {
       });
       this.marcadores.push(new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(l.c).addTo(this.mapa));
     }
+    let pendiente = false;
+    this.mapa.on("render", () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => { pendiente = false; this.ordenarLugares(); });
+    });
+  }
+
+  /**
+   * Que las etiquetas no se tapen: de adelante hacia atrás (las más cercanas a la cámara primero), la que choca
+   * con una ya puesta se achica a su punto; al señalarla muestra igual su recuadro con nombre y foto.
+   */
+  private ordenarLugares(): void {
+    const pie = this.es3d ? 34 : 14, alto = this.es3d ? 30 : 26, holgura = 4;
+    const W = this.mapa.getContainer().clientWidth, H = this.mapa.getContainer().clientHeight;
+    const cajas: { x0: number; x1: number; y0: number; y1: number }[] = [];
+    const filas = this.marcadores.map((m) => {
+      const el = m.getElement();
+      const p = this.mapa.project(m.getLngLat());
+      const nombre = el.querySelector<HTMLElement>(".lugar-nombre")!;
+      // ancho natural (con el nombre a la vista), medido una vez
+      if (!Number(el.dataset.ancho)) { el.classList.remove("lugar-chico"); el.dataset.ancho = String(nombre.offsetWidth); }
+      return { el, p, w: Number(el.dataset.ancho) };
+    }).sort((a, b) => b.p.y - a.p.y);
+    for (const { el, p, w } of filas) {
+      const c = { x0: p.x - w / 2 - holgura, x1: p.x + w / 2 + holgura, y0: p.y - pie - alto - holgura, y1: p.y - pie + holgura };
+      const fuera = p.x < -50 || p.x > W + 50 || p.y < -50 || p.y > H + 50;
+      const choca = cajas.some((o) => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0);
+      const chico = !fuera && choca && !el.querySelector(".lugar-tarjeta");
+      el.classList.toggle("lugar-chico", chico);
+      if (!chico && !fuera) cajas.push(c);
+    }
   }
 
   private tarjetaLugar(el: HTMLElement, l: Lugar): void {
@@ -394,7 +443,8 @@ export class Mapa {
     const foto = this.o.fotoLugar(l.id);
     const t = document.createElement("span");
     t.className = "lugar-tarjeta";
-    t.innerHTML = `${foto ? `<img src="${foto.url}" alt="" width="260" height="163" decoding="async" />` : ""}<b>${l.nombre}</b>${l.texto ? `<small>${l.texto}</small>` : ""}`;
+    const limpio = (s: string) => s.replace(/[<>&"]/g, "");
+    t.innerHTML = `${foto ? `<img src="${limpio(foto.url)}" alt="" width="260" height="163" decoding="async" />` : ""}<b>${limpio(l.nombre)}</b>${l.texto ? `<small>${limpio(l.texto)}</small>` : ""}${foto?.titulo ? `<i>${limpio(foto.titulo)}</i>` : ""}`;
     el.appendChild(t);
   }
 

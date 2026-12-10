@@ -1,17 +1,16 @@
 // `npm run demo`: construye web y admin, levanta Postgres 17 embebido con la migración y la semilla, y sirve
 // en http://localhost:8080 la web (/), el panel (/admin/) y las funciones del borde (/api/*), más el
-// emulador local de Supabase (/supabase/*). Ctrl+C, una señal o un error lo apagan todo y borran .tmp/demo/.
+// emulador local de Supabase (/supabase/*). Ctrl+C, una señal o un error lo apagan todo y borran la carpeta de esa instancia.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DIR_DEMO, levantarBase, USUARIO_DEMO } from './postgres.mjs';
+import { levantarBase, USUARIO_DEMO } from './postgres.mjs';
 import { emuladorSupabase } from './supabase-local.mjs';
 import { fuenteLocal } from './fuente-local.mjs';
 import { cargarFunciones } from './funciones.mjs';
-import { servidorEstatico } from './estaticos.mjs';
+import { servidorEstatico, servidorPanel } from './estaticos.mjs';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 /** La "clave anon" del emulador local. No es un secreto: en Supabase la clave anon también es pública. */
@@ -35,6 +34,13 @@ async function aPeticion(req, origen) {
   }
   let cuerpo;
   if (req.method !== 'GET' && req.method !== 'HEAD') {
+    // La Function limita la lectura a 4 KiB. Cancelar el iterador permite responder 413
+    // antes de cerrar la conexión, sin que Node destruya el socket al dejar de leer.
+    const url = new URL(req.url, origen);
+    if (/^\/api\/visitas\/?$/.test(url.pathname)) {
+      return new Request(url, { method: req.method, headers: cabeceras, duplex: 'half',
+        body: req.iterator({ destroyOnReturn: false }) });
+    }
     const partes = [];
     let total = 0;
     for await (const parte of req) {
@@ -63,7 +69,6 @@ export async function iniciarDemo({ puerto = 8080, construir: conBuild = true, s
     await construir('web', registro);
     await construir('admin', registro);
   }
-  await mkdir(DIR_DEMO, { recursive: true });
   const base = await levantarBase({ semilla, registro });
   let servidor;
   let apagado = false;
@@ -75,16 +80,13 @@ export async function iniciarDemo({ puerto = 8080, construir: conBuild = true, s
       await new Promise(resolve => servidor.close(() => resolve()));
     }
     await base.apagar();
-    await rm(DIR_DEMO, { recursive: true, force: true });
   }
   try {
     const web = servidorEstatico(join(RAIZ, 'web', 'dist'));
-    const admin = servidorEstatico(join(RAIZ, 'admin', 'dist'), {
-      prefijo: '/admin/', spa: true, extra: { 'x-robots-tag': 'noindex, nofollow' },
-    });
+    const admin = await servidorPanel(join(RAIZ, 'admin', 'dist'));
     const minima = servidorEstatico(fileURLToPath(new URL('./minima/', import.meta.url)), { prefijo: '/minima/' });
     const supabase = emuladorSupabase({
-      api: base.api, usuarios: [USUARIO_DEMO], claveAnon: CLAVE_ANON_LOCAL, dirMedios: join(DIR_DEMO, 'medios'), registro,
+      api: base.api, usuarios: [USUARIO_DEMO], claveAnon: CLAVE_ANON_LOCAL, dirMedios: join(base.temporal, 'medios'), registro,
     });
     const atenderFuncion = await cargarFunciones(join(RAIZ, 'borde', 'functions'));
     const env = {
@@ -111,6 +113,7 @@ export async function iniciarDemo({ puerto = 8080, construir: conBuild = true, s
         } else {
           respuesta = await web(peticion);
         }
+        if (ruta.startsWith('/api/visitas') && respuesta?.status === 413) res.setHeader('connection', 'close');
         await escribir(res, respuesta ?? new Response('No encontrado', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } }));
       } catch (error) {
         registro(`Error en ${req.method} ${req.url}: ${error.message}`);
@@ -137,14 +140,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const valor = nombre => { const i = args.indexOf(nombre); return i === -1 ? undefined : args[i + 1]; };
   const registro = mensaje => console.log(`[demo] ${mensaje}`);
+  let arranque;
   let demo;
   let saliendo = false;
   async function salir(codigo) {
     if (saliendo) return;
     saliendo = true;
-    registro('Apagando Postgres y el servidor, y borrando .tmp/demo/…');
-    try { await demo?.apagar(); } catch (error) { console.error(error); }
-    if (!demo) await rm(DIR_DEMO, { recursive: true, force: true }).catch(() => {});
+    registro('Apagando Postgres y el servidor, y borrando los archivos de esta instancia…');
+    try { await (await arranque)?.apagar(); } catch (error) { console.error(error); }
     process.exit(codigo);
   }
   process.on('SIGINT', () => salir(130));
@@ -153,13 +156,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   process.on('uncaughtException', error => { console.error(error); salir(1); });
   process.on('unhandledRejection', error => { console.error(error); salir(1); });
   try {
-    demo = await iniciarDemo({
+    arranque = iniciarDemo({
       puerto: Number(valor('--puerto') ?? 8080),
       construir: !args.includes('--sin-build'),
       semilla: valor('--semilla'),
       registro,
     });
-    if (saliendo) await demo.apagar();
+    demo = await arranque;
     registro(`Lista en ${demo.url}`);
     registro(`  Web pública: ${demo.url}/`);
     registro(`  Panel:       ${demo.url}/admin/   (usuario ficticio, solo local: ${USUARIO_DEMO.correo} / ${USUARIO_DEMO.clave})`);

@@ -5,7 +5,7 @@
   "description": "Esquema SQL del catálogo de lotes y sus pruebas en PGlite y PostgreSQL 17.",
   "scripts": {
     "prueba": "npm run prueba:pglite && node --test --test-isolation=none postgres17.test.mjs revision-segunda-opinion.test.mjs",
-    "prueba:pglite": "node --test --test-isolation=none pruebas.mjs && npm run prueba:segunda-opinion",
+    "prueba:pglite": "node --test --test-isolation=none pruebas.mjs panel.test.mjs && npm run prueba:segunda-opinion",
     "prueba:segunda-opinion": "node --test --test-isolation=none segunda-opinion.test.mjs"
   },
   "devDependencies": {

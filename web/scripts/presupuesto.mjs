@@ -27,7 +27,7 @@ function sumar(ruta, por) {
   const p = u.pathname;
   if (recursos.has(p)) return;
   assert.doesNotMatch(p, /\/(relieve|suelo)\//, `La portada pide relieve o suelo: ${p}`);
-  assert.doesNotMatch(p, /\/assets\/(maplibre|mapa|maqueta3d|app)[-.]/, `La portada carga el mapa o el 3D: ${p}`);
+  assert.doesNotMatch(p, /\/assets\/(maplibre|mapa|maqueta3d|app|suelo)[-.]/, `La portada carga el mapa, el 3D o el fondo: ${p}`);
   const b = leer(p);
   const transferencia = 512 + (TEXTO.test(p) ? brotliCompressSync(b, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length : b.length);
   recursos.set(p, { bytes: b.length, transferencia, por });

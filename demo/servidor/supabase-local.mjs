@@ -8,7 +8,7 @@
 // PostgREST: los permisos, la RLS y las funciones de la base son los reales. No es un servidor de la
 // arquitectura: en producción todo esto lo hace Supabase.
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { link, mkdir, readFile, rename, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const RPC = {
@@ -16,6 +16,7 @@ const RPC = {
   importar_lotes: { documento: 'jsonb', solo_revisar: 'boolean', cambios_revisados: 'jsonb' },
   guardar_lote: { p_proyecto: 'text', p_codigo: 'text', p_revision: 'bigint', p_cambios: 'jsonb' },
   registrar_medio: { p_proyecto: 'text', p_destino: 'text', p_clave: 'text', p_url: 'text', p_titulo: 'text', p_ancho: 'integer', p_alto: 'integer' },
+  preparar_baja_medio: { p_proyecto: 'text', p_id: 'bigint' },
   quitar_medio: { p_proyecto: 'text', p_id: 'bigint' },
   agendar_visita: { p_proyecto: 'text', p_lote: 'text', p_nombre: 'text', p_contacto: 'text', p_fecha: 'date', p_mensaje: 'text' },
 };
@@ -125,11 +126,13 @@ export function emuladorSupabase({ api, usuarios, claveAnon, dirMedios, registro
         orden = ' order by ' + partes.map(([c, d]) => `"${c}" ${d === 'desc' ? 'desc' : 'asc'}`).join(', ');
       } else if (clave === 'limit') {
         if (!/^\d{1,5}$/.test(valor)) return errorPg(400, 'PGRST100', 'bad limit');
-        limite = ` limit ${Number(valor)}`;
+        limite = ` limit ${Math.min(Number(valor), 1000)}`;
       } else {
-        if (!columnas.includes(clave) || !valor.startsWith('eq.')) return errorPg(400, 'PGRST100', `filtro no admitido: ${clave}`);
-        valores.push(valor.slice(3));
-        condiciones.push(`"${clave}"::text = $${valores.length}`);
+        const filtro = /^(eq|gt|lt)\.(.*)$/.exec(valor);
+        if (!columnas.includes(clave) || !filtro) return errorPg(400, 'PGRST100', `filtro no admitido: ${clave}`);
+        valores.push(filtro[2]);
+        const operador = { eq: '=', gt: '>', lt: '<' }[filtro[1]];
+        condiciones.push(`"${clave}" ${operador} $${valores.length}`);
       }
     }
     const sql = `select ${lista.map(c => `"${c}"`).join(', ')} from public."${nombre}"`
@@ -142,11 +145,22 @@ export function emuladorSupabase({ api, usuarios, claveAnon, dirMedios, registro
     }
   }
 
-  async function subir(request, sesion, ruta) {
+  async function modificarObjeto(request, sesion, ruta) {
     if (sesion.rol !== 'authenticated') return responder(401, { statusCode: '403', error: 'Unauthorized', message: 'Entra con tu usuario' });
     const [proyecto, archivo, ...resto] = ruta.split('/');
     if (resto.length || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(proyecto ?? '') || !/^[A-Za-z0-9._-]{1,100}\.webp$/.test(archivo ?? '') || archivo.startsWith('.')) {
       return responder(400, { statusCode: '400', error: 'InvalidKey', message: 'Ruta inválida' });
+    }
+    const { rows: [permiso] } = await comoRol(sesion, c =>
+      c.query('select exists (select 1 from public.editores_proyecto where proyecto = $1) as ok', [proyecto]));
+    if (!permiso.ok) return responder(403, { statusCode: '403', error: 'Unauthorized', message: 'Sin permiso de edición en el proyecto' });
+    const carpeta = join(dirMedios, proyecto);
+    const destino = join(carpeta, archivo);
+    if (request.method === 'DELETE') {
+      try { await unlink(destino); } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+      return responder(200, { message: 'Objeto borrado' });
     }
     if (!/^image\/webp$/i.test(request.headers.get('content-type') ?? '')) {
       return responder(415, { statusCode: '415', error: 'invalid_mime_type', message: 'Solo image/webp' });
@@ -157,17 +171,24 @@ export function emuladorSupabase({ api, usuarios, claveAnon, dirMedios, registro
     if (!(cabecera.startsWith('RIFF') && cabecera.slice(8, 12) === 'WEBP')) {
       return responder(415, { statusCode: '415', error: 'invalid_mime_type', message: 'El archivo no es WebP' });
     }
-    // La misma regla que la política de Storage de admin/supabase/almacen.sql: solo editores del proyecto.
-    const { rows: [permiso] } = await comoRol(sesion, c =>
-      c.query('select exists (select 1 from public.editores_proyecto where proyecto = $1) as ok', [proyecto]));
-    if (!permiso.ok) return responder(403, { statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' });
-    const carpeta = join(dirMedios, proyecto);
-    const destino = join(carpeta, archivo);
-    if (request.headers.get('x-upsert') !== 'true' && await stat(destino).then(() => true, () => false)) {
-      return responder(409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' });
-    }
     await mkdir(carpeta, { recursive: true });
-    await writeFile(destino, datos);
+    const temporal = join(carpeta, '.' + randomUUID());
+    try {
+      if (request.method === 'PUT') await stat(destino);
+      await writeFile(temporal, datos, { flag: 'wx' });
+      if (request.method === 'PUT' || request.headers.get('x-upsert') === 'true') {
+        await rename(temporal, destino);
+      } else {
+        // Publica el archivo completo solo si la clave sigue libre.
+        await link(temporal, destino);
+      }
+    } catch (error) {
+      if (error.code === 'ENOENT') return errorPg(404, 'NoSuchKey', 'El objeto no existe');
+      if (error.code === 'EEXIST') return errorPg(409, 'Duplicate', 'El objeto ya existe');
+      throw error;
+    } finally {
+      await rm(temporal, { force: true });
+    }
     registro(`Imagen subida: ${proyecto}/${archivo} (${Math.round(datos.length / 1024)} KB)`);
     return responder(200, { Key: `${BUCKET}/${proyecto}/${archivo}`, Id: randomUUID() });
   }
@@ -180,7 +201,7 @@ export function emuladorSupabase({ api, usuarios, claveAnon, dirMedios, registro
     try {
       const datos = await readFile(join(dirMedios, proyecto, archivo));
       return new Response(datos, { status: 200, headers: {
-        'content-type': 'image/webp', 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff',
+        'content-type': 'image/webp', 'cache-control': 'public, max-age=0, must-revalidate', 'x-content-type-options': 'nosniff',
       } });
     } catch {
       return responder(404, { statusCode: '404', error: 'not_found', message: 'Object not found' });
@@ -237,7 +258,7 @@ export function emuladorSupabase({ api, usuarios, claveAnon, dirMedios, registro
     const nombreTabla = /^\/rest\/v1\/([a-z_]+)$/.exec(ruta);
     if (nombreTabla && metodo === 'GET') return tabla(request, sesion, nombreTabla[1]);
     const objeto = new RegExp(`^/storage/v1/object/${BUCKET}/(.+)$`).exec(ruta);
-    if (objeto && (metodo === 'POST' || metodo === 'PUT')) return subir(request, sesion, decodeURIComponent(objeto[1]));
+    if (objeto && ['POST', 'PUT', 'DELETE'].includes(metodo)) return modificarObjeto(request, sesion, decodeURIComponent(objeto[1]));
     return responder(404, { message: 'Ruta no emulada en local' });
   };
 }

@@ -1,8 +1,10 @@
 import { defineConfig } from "vite";
 import { sitio } from "./scripts/sitio.mjs";
 
-// La raíz de web/ (sin tipos de Node: import.meta.dirname existe en Node 24, que es el que corre Vite)
-const raiz = (import.meta as unknown as { dirname: string }).dirname;
+// La raíz de web/ (sin tipos de Node). Ojo: Vite empaqueta este archivo en node_modules/.vite-temp/ antes de
+// correrlo, así que import.meta.dirname apunta ahí (y el build quedaba sin plano, suelo, relieve ni fotos); import.meta.url
+// sí lo reescribe Vite con la ruta original.
+const raiz = decodeURIComponent(new URL(".", import.meta.url).pathname).replace(/\/$/, "");
 
 export default defineConfig({
   plugins: [sitio({ raiz })],

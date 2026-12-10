@@ -1,4 +1,6 @@
 // Variante del instrumento del plan técnico. Conserva perfiles, Brotli 5, CPU, viewport y contabilidad CDP.
+// Recorre la demo como en un celular: portada → "Ver mapa" (lotes y mapa completo) → ficha de un lote → "Maqueta 3D",
+// en frío y con caché, y comprueba las metas (META, más abajo; ver docs/medicion-carga.md).
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
@@ -6,7 +8,7 @@ import { mkdtempSync, readFileSync, statSync, writeFileSync, mkdirSync, rmSync }
 import { extname, join, normalize, resolve } from "node:path";
 import { brotliCompressSync, constants as zc } from "node:zlib";
 
-const [dist, salida, perfilRed = "lento", carpetaPerfiles = ".tmp", comparacion] = process.argv.slice(2);
+const [dist, salida, perfilRed = "lento", carpetaPerfiles = ".tmp"] = process.argv.slice(2);
 if (!dist || !salida) {
   console.error("Uso: node medir-carga.mjs <dist> <carpeta-salida> <lento|rapido|sin-limite> [<carpeta-perfiles-chrome>]");
   process.exit(2);
@@ -38,7 +40,9 @@ const enviados = new Map();
 const servidor = createServer((req, res) => {
   const original = res.end.bind(res);
   res.end = (cuerpo, ...resto) => { if (cuerpo) enviados.set(new URL(req.url, "http://x").pathname, cuerpo.length); return original(cuerpo, ...resto); };
-  const ruta = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  // Las funciones del borde, emuladas con las copias del build (mismo contenido que publican)
+  const ruta = decodeURIComponent(new URL(req.url, "http://x").pathname)
+    .replace(/^\/api\/mapa\/[a-z0-9-]+$/, "/datos/mapa-publico.json").replace(/^\/api\/medios\/[a-z0-9-]+$/, "/datos/medios.json");
   let archivo = normalize(join(raiz, ruta));
   if (archivo !== raiz && !archivo.startsWith(raiz + "/")) { res.writeHead(403).end(); return; }
   try { if (statSync(archivo).isDirectory()) archivo = join(archivo, "index.html"); } catch { res.writeHead(404).end(); return; }
@@ -76,7 +80,8 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const terminar = async (codigo) => {
   try { chrome.kill(); } catch {}
   await new Promise((r) => { chrome.once("exit", r); setTimeout(r, 3000); });
-  try { rmSync(perfil, { recursive: true, force: true }); } catch {}
+  // Chrome puede seguir escribiendo unos instantes después de salir: se reintenta
+  try { rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch {}
   servidor.close(); process.exit(codigo);
 };
 process.on("uncaughtException", error => { console.error(error.message); void terminar(1); });
@@ -157,18 +162,30 @@ await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `
   window.__lcp = 0;
   new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });` });
 
-const lote = "M-10";
-const titulo = "Mz M · Lote 10";
+const LOTE = "S1-A-7";
+const TITULO = "Mz A · Lote 7";
 const confirmar = [];
 const exigir = (condicion, mensaje) => { if (!condicion) confirmar.push(mensaje); };
 const todas = () => [...peticiones.values()].filter(r => /^https?:/.test(r.url));
 const enFase = nombre => todas().filter(r => r.fase === nombre);
 const ruta = r => new URL(r.url).pathname;
 const esri = r => /(^|\.)(arcgis\.com|arcgisonline\.com)$/.test(new URL(r.url).hostname);
-const relieve = r => /elevation-tiles|\/relieve\/|terrarium/i.test(r.url);
-const sentinel = r => ruta(r).startsWith("/entorno/");
-const media = r => ruta(r).startsWith("/media/");
+const relieve = r => /\/relieve\/|terrarium/i.test(r.url);
+const motorMapa = r => /\/assets\/(mapa|maplibre-gl-worker)-/.test(ruta(r));
+const motor3d = r => /\/assets\/maqueta3d-/.test(ruta(r));
 const exito = r => r.estado >= 200 && r.estado < 400 && !r.falla;
+
+// Metas de esta demo con el perfil "lento" (el prototipo: 2,2 MB y el satélite a los 22 s). Justificación en
+// docs/medicion-carga.md. La portada no descarga el motor del mapa ni el 3D; el mapa y el 3D se bajan al pedirlos.
+const META = {
+  portada_kb: 250,      // la foto de fondo (variante del celular) + HTML, CSS y JS mínimos
+  lcp_ms: 3500,         // la portada con su foto, legible
+  lotes_ms: 2500,       // desde "Ver mapa" hasta ver los lotes (plano SVG ya en el HTML)
+  mapa_ms: 12000,       // hasta el mapa completo (MapLibre + fondo)
+  mapa_kb: 900,
+  maqueta_ms: 12000,    // desde "Maqueta 3D" hasta el 3D quieto (sin contar el vuelo)
+  maqueta_kb: 700,
+};
 
 async function esperar(expresion, ms = 30000) {
   const inicio = Date.now();
@@ -183,28 +200,18 @@ async function tocar({ x, y }) {
   await cdp("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
   await cdp("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
+async function tocarSelector(sel) {
+  const p = await evaluar(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  await tocar(p);
+}
 async function captura(nombre) {
   const r = await cdp("Page.captureScreenshot", { format: "jpeg", quality: 75 });
   writeFileSync(join(salida, nombre + ".jpg"), Buffer.from(r.result.data, "base64"));
 }
-async function clic(id) { await evaluar(`document.getElementById(${JSON.stringify(id)}).click()`); }
 const quietud = () => {
   ultimaActividad = Date.now();
   return esperarQuietud(2500, 120000);
 };
-const ficha = `document.querySelector('#panel:not([hidden]) h3')?.textContent === ${JSON.stringify(titulo)} && location.hash === '#lote=M-10'`;
-
-// Cámara general T01/T05 a 390 × 844 en retrato. Punto de control independiente:
-// centro de M-10 proyectado en Web Mercator con los cuatro vértices y el rumbo de lotes.json.
-const puntoGL = { x: 259.4, y: 490.9 };
-const puntoPrevio = `(() => {
-  if (!document.querySelector('#app.explorando')) return false;
-  if (document.querySelector('#app.con-mapa')) return ${JSON.stringify({ ...puntoGL, vista: "WebGL" })};
-  const p = document.querySelector('[data-lote="M-10"]');
-  if (!p) return false;
-  const r = p.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
-  return document.elementFromPoint(x, y) === p && { x, y, vista: "SVG" };
-})()`;
 
 function resumen(recs) {
   let bytes = 0;
@@ -218,118 +225,82 @@ function resumen(recs) {
 
 async function visita(cache, resultado) {
   const prefijo = `${perfilRed}-${cache}`;
+  const lento = perfilRed === "lento";
   // about:blank destruye JS y WebGL. Mantiene la caché HTTP y el origen entre las dos visitas.
   await cdp("Page.navigate", { url: "about:blank" });
   await esperar('location.href === "about:blank"');
   peticiones.clear(); enviados.clear(); errores.length = 0;
+
+  // 1. La portada: foto de fondo, nombre, cifras y botones
   fase = "1-portada";
   await cdp("Page.navigate", { url });
-  await esperar("document.querySelector('button.js-explorar') && document.readyState === 'complete'");
+  await esperar("document.readyState === 'complete' && !!document.querySelector('.acciones .js-abrir[data-vista=mapa]')");
   await quietud();
   const portada = resultado.portada = resumen(enFase(fase));
   portada.fcp_ms = await evaluar("Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1)");
   portada.lcp_ms = await evaluar("Math.round(window.__lcp)");
-  exigir(portada.bytes <= 350 * 1024 && portada.esri === 0 && portada.relieve === 0, `${cache}: presupuesto de portada`);
-  exigir(portada.fcp_ms > 0 && (perfilRed !== "lento" || portada.fcp_ms <= 2000), `${cache}: FCP ${portada.fcp_ms} ms`);
+  portada.foto = await evaluar("(() => { const i = document.querySelector('.hero-foto'); return i ? { src: new URL(i.currentSrc).pathname, ancho: i.naturalWidth } : null; })()");
+  exigir(!enFase(fase).some(r => motorMapa(r) || motor3d(r) || relieve(r) || esri(r)), `${cache}: la portada bajó el mapa, el 3D, relieve o Esri`);
+  if (cache === "frio") {
+    exigir(portada.kb <= META.portada_kb, `${cache}: portada ${portada.kb} KB > ${META.portada_kb} KB`);
+    exigir(!lento || (portada.lcp_ms > 0 && portada.lcp_ms <= META.lcp_ms), `${cache}: LCP ${portada.lcp_ms} ms > ${META.lcp_ms} ms`);
+  }
   await captura(prefijo + "-1-portada");
 
-  fase = "2-explorar";
-  const boton = await evaluar("(() => { const r = document.querySelector('button.js-explorar').getBoundingClientRect(); return { x: r.x+r.width/2, y: r.y+r.height/2 }; })()");
-  const inicio = performance.now();
-  await tocar(boton);
-  const punto = await esperar(puntoPrevio);
-  await tocar(punto);
-  // El relevo SVG→WebGL puede ocurrir entre localizar el punto y enviar el toque.
-  if (!await evaluar(ficha) && await evaluar("document.querySelector('#panel').hidden && document.querySelector('#app.con-mapa') !== null")) {
-    await tocar(puntoGL);
-    punto.vista = "WebGL";
+  // 2. "Ver mapa": los lotes al instante (plano SVG del HTML) y luego el mapa completo
+  fase = "2-mapa";
+  let t0 = performance.now();
+  await tocarSelector(".acciones .js-abrir[data-vista=mapa]");
+  await esperar("!document.getElementById('app').hidden && !!document.querySelector('#previa svg, #app.con-mapa')", 30000);
+  resultado.lotes_ms = Math.round(performance.now() - t0);
+  await esperar("!!document.querySelector('#app.con-mapa') && window.planoVivo?.revision() !== null", 90000);
+  resultado.mapa_ms = Math.round(performance.now() - t0);
+  await quietud();
+  resultado.mapa = resumen(enFase(fase));
+  exigir(!enFase(fase).some(r => motor3d(r) || relieve(r) || esri(r)), `${cache}: el Mapa bajó el 3D, relieve o Esri`);
+  if (cache === "frio" && lento) {
+    exigir(resultado.lotes_ms <= META.lotes_ms, `${cache}: lotes a los ${resultado.lotes_ms} ms`);
+    exigir(resultado.mapa_ms <= META.mapa_ms, `${cache}: mapa a los ${resultado.mapa_ms} ms`);
+    exigir(resultado.mapa.kb <= META.mapa_kb, `${cache}: mapa ${resultado.mapa.kb} KB`);
   }
-  await esperar(ficha);
-  resultado.primer_lote = { codigo: lote, titulo, vista: punto.vista, ms: Math.round(performance.now() - inicio) };
-  exigir(perfilRed !== "lento" || resultado.primer_lote.ms <= 6000, `${cache}: primer lote en ${resultado.primer_lote.ms} ms`);
-  await captura(prefijo + "-2-ficha");
-  await esperar("document.querySelector('#app.con-mapa') !== null", 90000);
-  await evaluar("document.querySelector('#panel .cerrar').click()");
-  await clic("zoom-todo");
-  await dormir(1400);
+  await captura(prefijo + "-2-mapa");
+  await evaluar(`location.hash = "#lote=${LOTE}", true`);
+  await esperar(`!document.getElementById('ficha').hidden && document.getElementById('ficha').textContent.includes(${JSON.stringify(TITULO)})`);
+  await dormir(800);
+  await captura(prefijo + "-3-ficha");
+  await evaluar("document.querySelector('#ficha .cerrar, #ficha [aria-label=Cerrar]')?.click(), true");
+
+  // 3. La Maqueta 3D, solo al pedirla
+  fase = "3-maqueta";
+  t0 = performance.now();
+  await tocarSelector(".vistas [data-vista='3d']");
+  await esperar("document.documentElement.classList.contains('vista-3d')", 90000);
+  resultado.maqueta_lista_ms = Math.round(performance.now() - t0);
   await quietud();
-  await captura(prefijo + "-3-general");
-  await tocar(puntoGL);
-  await esperar(ficha);
-  resultado.toque_webgl = lote;
-  await evaluar("document.querySelector('#panel .cerrar').click()");
-  await clic("zoom-todo");
-  await dormir(1400);
-  await quietud();
-  exigir(!todas().some(esri), `${cache}: Esri antes de pedir Satélite`);
-  fase = "3-satelite";
-  await clic("ver-satelite");
-  await quietud();
-  exigir(enFase(fase).some(r => esri(r) && exito(r)), `${cache}: no llegó el satélite`);
-  resultado.teselas_vista_general = enFase(fase).filter(esri).map(ruta);
-  // Intersección del rectángulo de pantalla girado con la cuadrícula XYZ, en la
-  // misma cámara de puntoGL (zoom 16.33925, rumbo 241.4°, raster de 256 px a z17).
-  const visibles = new Set([
-    "17/69716/37387", "17/69716/37388",
-    "17/69717/37386", "17/69717/37387", "17/69717/37388", "17/69717/37389",
-    "17/69718/37386", "17/69718/37387",
-  ]);
-  for (const tile of resultado.teselas_vista_general) {
-    exigir(visibles.has(tile.split("/").slice(-3).join("/")), `${cache}: tesela fuera de vista ${tile}`);
+  resultado.maqueta_quieta_ms = Math.round(performance.now() - t0);
+  resultado.maqueta = resumen(enFase(fase));
+  exigir(enFase(fase).some(r => motor3d(r) && exito(r)) || cache === "caliente", `${cache}: no se bajó el módulo 3D al pedirlo`);
+  if (cache === "frio" && lento) {
+    exigir(resultado.maqueta_lista_ms <= META.maqueta_ms, `${cache}: 3D a los ${resultado.maqueta_lista_ms} ms`);
+    exigir(resultado.maqueta.kb <= META.maqueta_kb, `${cache}: 3D ${resultado.maqueta.kb} KB`);
   }
-  exigir(!todas().some(sentinel), `${cache}: Sentinel antes de alejarse`);
-  fase = "4-entorno";
-  await clic("zoom-menos");
-  await dormir(500);
-  await quietud();
-  exigir(enFase(fase).some(r => sentinel(r) && exito(r)), `${cache}: no llegó Sentinel al alejarse`);
-  fase = "5-3d";
-  await clic("modo-3d");
-  await dormir(1000);
-  await quietud();
-  exigir(!todas().some(relieve), `${cache}: se pidió un modelo de elevación`);
-  exigir(!todas().some(media), `${cache}: se adelantó el video o su cartel`);
-  fase = "6-video";
-  await evaluar("document.querySelector('#avance-video').scrollIntoView({behavior:'instant',block:'center'})");
-  await esperar("document.querySelector('#avance-video').readyState >= 2");
-  exigir(enFase(fase).some(r => media(r) && ruta(r).endsWith(".mp4") && exito(r)), `${cache}: no llegó el video`);
+  await captura(prefijo + "-4-maqueta");
+
   resultado.por_fase = Object.fromEntries([...new Set(todas().map(r => r.fase))].map(f => [f, resumen(enFase(f))]));
+  resultado.mas_pesados = todas().filter(r => !r.cache).sort((a, b) => b.bytes - a.bytes).slice(0, 12)
+    .map(r => ({ ruta: ruta(r), kb: Math.round(r.bytes / 1024), fase: r.fase }));
   resultado.errores_consola = [...errores];
   exigir(!errores.length, `${cache}: errores de consola (ver JSON)`);
+  exigir(!todas().some(esri), `${cache}: se pidió algo a Esri`);
   if (cache === "caliente") exigir(todas().some(r => r.cache), "La visita caliente no acreditó uso de caché HTTP");
 }
 
-async function compararRelieve() {
-  // Igual código, orientación, centro, zoom y pitch en ambos builds. Quitar la imagen
-  // satelital permite ver los bordes de los lotes y los objetos contra el terreno.
-  await cdp("Page.navigate", { url: url + "#lote=M-10" });
-  await esperar(ficha);
-  await esperar("document.querySelector('.maplibregl-canvas') !== null");
-  await quietud();
-  await evaluar("document.querySelector('#panel .cerrar').click()");
-  if (await evaluar("document.querySelector('#ver-satelite').getAttribute('aria-pressed') === 'true'")) await clic("ver-satelite");
-  await clic("modo-3d");
-  await dormir(1500);
-  await quietud();
-  await captura(comparacion + "-lote-3d");
-  await clic("zoom-todo");
-  await dormir(1500);
-  await quietud();
-  await captura(comparacion + "-general-3d");
-  if (comparacion === "con-relieve") assert.ok(todas().some(r => relieve(r) && exito(r)), "T01 sin elevación recibida: comparación inválida");
-  else assert.ok(!todas().some(relieve), "Se pidió elevación en T05");
+const informe = { perfil: P.nombre, fecha: new Date().toISOString(), equipo: "Chrome de escritorio emulando celular (390 × 844, DPR 3)", metas: META, fallas: confirmar };
+for (const cache of ["frio", "caliente"]) {
+  informe[cache] = {};
+  try { await visita(cache, informe[cache]); }
+  catch (error) { confirmar.push(`${cache}: ${error.message}`); await captura(`${perfilRed}-${cache}-fallo`); }
+  writeFileSync(join(salida, `carga-${perfilRed}.json`), JSON.stringify(informe, null, 2));
 }
-
-if (comparacion) {
-  await compararRelieve();
-} else {
-  const informe = { perfil: P.nombre, fecha: new Date().toISOString(), equipo: "Chrome de escritorio emulando celular", fallas: confirmar };
-  for (const cache of ["frio", "caliente"]) {
-    informe[cache] = {};
-    try { await visita(cache, informe[cache]); }
-    catch (error) { confirmar.push(`${cache}: ${error.message}`); await captura(`${perfilRed}-${cache}-fallo`); }
-    writeFileSync(join(salida, `carga-${perfilRed}.json`), JSON.stringify(informe, null, 2));
-  }
-  console.log(JSON.stringify(informe, null, 2));
-}
+console.log(JSON.stringify(informe, null, 2));
 await terminar(confirmar.length ? 1 : 0);

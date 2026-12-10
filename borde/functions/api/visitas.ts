@@ -10,13 +10,27 @@ export const onRequestPost: Funcion = async ({ request, env }) => {
   if (!/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) {
     return error(415, 'TIPO_NO_ADMITIDO', 'Envía el formulario como JSON.');
   }
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.length > MAXIMO_BYTES) return error(413, 'DEMASIADO_GRANDE', 'El formulario es demasiado largo.');
+  const lector = request.body?.getReader();
+  if (!lector) return error(400, 'JSON_INVALIDO', 'Falta el formulario.');
+  const bytes = new Uint8Array(MAXIMO_BYTES);
+  let usados = 0;
   let entrada: unknown;
   try {
-    entrada = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      if (value.byteLength > bytes.length - usados) {
+        void lector.cancel().catch(() => {});
+        return error(413, 'DEMASIADO_GRANDE', 'El formulario es demasiado largo.');
+      }
+      bytes.set(value, usados);
+      usados += value.byteLength;
+    }
+    entrada = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, usados)));
   } catch {
     return error(400, 'JSON_INVALIDO', 'No se pudo leer el formulario.');
+  } finally {
+    lector.releaseLock();
   }
   const resultado = validarVisita(entrada);
   if ('errores' in resultado) return error(400, 'VISITA_INVALIDA', 'Revisa los datos del formulario.', { errores: resultado.errores });

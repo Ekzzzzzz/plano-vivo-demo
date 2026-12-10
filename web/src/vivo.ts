@@ -5,6 +5,8 @@
 import type { EstadoLote, LoteVivo, MapaPublico, Medios, TuplaV2 } from "./tipos.ts";
 
 const CADA_MS = 5000;
+/** Una consulta que no contesta en este plazo se corta (y la siguiente vuelta lo intenta de nuevo) */
+const PLAZO_MS = 8000;
 
 interface Fuente<T> {
   api: string;
@@ -14,6 +16,9 @@ interface Fuente<T> {
   /** De dónde vino lo vigente */
   origen: "api" | "copia" | null;
   valido: (d: unknown) => d is T;
+  /** Cada fuente lleva su propio pedido en curso: unas imágenes lentas no frenan el mapa */
+  enCurso: boolean;
+  otraVez: boolean;
 }
 
 function esMapa(d: unknown): d is MapaPublico {
@@ -31,21 +36,22 @@ export class Vivo extends EventTarget {
   private mapaF: Fuente<MapaPublico>;
   private mediosF: Fuente<Medios>;
   private reloj = 0;
-  private enCurso = false;
-  private otraVez = false;
   /** Momento (ms) de la última respuesta válida de la API, para "actualizado hace…" */
   ultimaRespuesta = 0;
 
   constructor(proyecto: string) {
     super();
     const slug = encodeURIComponent(proyecto);
-    this.mapaF = { api: `/api/mapa/${slug}`, copia: "/datos/mapa-publico.json", etag: null, datos: null, origen: null, valido: esMapa };
-    this.mediosF = { api: `/api/medios/${slug}`, copia: "/datos/medios.json", etag: null, datos: null, origen: null, valido: esMedios };
+    const base = { etag: null, datos: null, origen: null, enCurso: false, otraVez: false };
+    this.mapaF = { ...base, api: `/api/mapa/${slug}`, copia: "/datos/mapa-publico.json", valido: esMapa };
+    this.mediosF = { ...base, api: `/api/medios/${slug}`, copia: "/datos/medios.json", valido: esMedios };
     const w = window as unknown as { planoVivo: unknown };
     w.planoVivo = {
       estado: (id: string) => this.lote(id)?.estado ?? null,
       precio: (id: string) => this.lote(id)?.precio ?? null,
       revision: () => this.mapaF.datos?.revision ?? null,
+      /** "api" si lo vigente vino de la función del borde; "copia" si es el respaldo del build */
+      origen: () => this.mapaF.origen,
     };
   }
 
@@ -62,22 +68,27 @@ export class Vivo extends EventTarget {
     window.addEventListener("online", () => void this.pedir());
   }
 
-  /** Pide ya (al abrir una ficha, al volver a la pestaña). Si hay un pedido en curso, se repite al terminar. */
+  /** Pide ya (al abrir una ficha, al volver a la pestaña). Si una fuente tiene un pedido en curso, se repite al terminar. */
   async pedir(): Promise<void> {
-    if (this.enCurso) { this.otraVez = true; return; }
-    this.enCurso = true;
+    await Promise.all([this.pedirFuente(this.mapaF), this.pedirFuente(this.mediosF)]);
+  }
+
+  private async pedirFuente<T>(f: Fuente<T>): Promise<void> {
+    if (f.enCurso) { f.otraVez = true; return; }
+    f.enCurso = true;
     try {
-      await Promise.all([this.traer(this.mapaF), this.traer(this.mediosF)]);
+      await this.traer(f);
     } finally {
-      this.enCurso = false;
-      if (this.otraVez) { this.otraVez = false; void this.pedir(); }
+      f.enCurso = false;
+      if (f.otraVez) { f.otraVez = false; void this.pedirFuente(f); }
     }
   }
 
   private async traer<T>(f: Fuente<T>): Promise<void> {
     let nuevo: T | null = null;
     try {
-      const r = await fetch(f.api, { cache: "no-store", headers: f.etag && f.origen === "api" ? { "If-None-Match": f.etag } : {} });
+      const r = await fetch(f.api, { cache: "no-store", signal: AbortSignal.timeout(PLAZO_MS),
+                                     headers: f.etag && f.origen === "api" ? { "If-None-Match": f.etag } : {} });
       if (r.status === 304) { if (f === (this.mapaF as unknown)) this.ultimaRespuesta = Date.now(); return; }
       if (!r.ok) throw new Error(String(r.status));
       const d: unknown = await r.json();

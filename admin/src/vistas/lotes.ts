@@ -1,6 +1,7 @@
 // Lista, búsqueda y edición de lotes (estado, precio, cuotas y nota) con el control de revisión de guardar_lote.
 import { nombreEtapa, type Contexto } from '../contexto.ts';
 import type { Cambios, Estado, Lote, Plan } from '../datos/tipos.ts';
+import { paginar } from '../paginacion.ts';
 import { aviso, enNumero, enSoles, h, leerImporte, NOMBRE_ESTADO } from '../dom.ts';
 
 const ESTADOS: Estado[] = ['disponible', 'separado', 'vendido'];
@@ -23,10 +24,10 @@ export function vistaLotes(ctx: Contexto): HTMLElement {
 
   const buscador = h('input', {
     type: 'search', id: 'buscar-lote', placeholder: 'Buscar: S1-A-7, A-7 o 7', autocomplete: 'off', 'aria-label': 'Buscar lote',
-    oninput: (e: Event) => { filtros.texto = (e.target as HTMLInputElement).value; pintar(); },
+    oninput: (e: Event) => { filtros.texto = (e.target as HTMLInputElement).value; pintar(true); },
   });
   const selectorSector = h('select', {
-    'aria-label': 'Etapa', onchange: (e: Event) => { filtros.sector = (e.target as HTMLSelectElement).value; pintar(); },
+    'aria-label': 'Etapa', onchange: (e: Event) => { filtros.sector = (e.target as HTMLSelectElement).value; pintar(true); },
   }, h('option', { value: '' }, 'Todas las etapas'), sectores.map(s => h('option', { value: s }, nombreEtapa(s))));
 
   function coincide(lote: Lote): boolean {
@@ -38,26 +39,27 @@ export function vistaLotes(ctx: Contexto): HTMLElement {
     return codigo.includes(buscado) || `${lote.manzana}-${lote.lote}` === buscado || lote.lote === buscado;
   }
 
-  function pintar() {
+  const paginas = paginar<Lote>(lista, lote => h('li', {},
+    h('button', { type: 'button', class: 'fila-lote', 'data-codigo': lote.codigo, onclick: () => abrirEditor(ctx, lote.codigo, pintar) },
+      h('span', { class: 'fila-codigo' }, h('strong', {}, lote.codigo), h('small', {}, `${nombreEtapa(lote.sector)} · Mz ${lote.manzana} · Lote ${lote.lote}`)),
+      etiquetaEstado(lote.estado),
+      h('span', { class: 'fila-dato' }, `${enNumero(lote.area_m2)} m²`),
+      h('span', { class: 'fila-dato fila-precio' }, enSoles(lote.precio_contado)),
+    ),
+  ), 'Ningún lote coincide con la búsqueda.');
+
+  function pintar(desdeInicio = false) {
     const base = ctx.lotes.filter(l => !filtros.sector || l.sector === filtros.sector);
     conteos.replaceChildren(
       ...([['', 'Todos', base.length], ...ESTADOS.map(e => [e, NOMBRE_ESTADO[e], base.filter(l => l.estado === e).length])] as [string, string, number][])
         .map(([estado, nombre, cantidad]) => h('button', {
           type: 'button', class: `conteo ${estado ? 'conteo-' + estado : ''}`, 'aria-pressed': String(filtros.estado === estado),
-          onclick: () => { filtros.estado = estado as '' | Estado; pintar(); },
+          onclick: () => { filtros.estado = estado as '' | Estado; pintar(true); },
         }, h('strong', {}, cantidad), ' ', nombre)),
     );
     const visibles = ctx.lotes.filter(coincide);
-    lista.replaceChildren(...visibles.slice(0, 300).map(lote => h('li', {},
-      h('button', { type: 'button', class: 'fila-lote', 'data-codigo': lote.codigo, onclick: () => abrirEditor(ctx, lote.codigo, pintar) },
-        h('span', { class: 'fila-codigo' }, h('strong', {}, lote.codigo), h('small', {}, `${nombreEtapa(lote.sector)} · Mz ${lote.manzana} · Lote ${lote.lote}`)),
-        etiquetaEstado(lote.estado),
-        h('span', { class: 'fila-dato' }, `${enNumero(lote.area_m2)} m²`),
-        h('span', { class: 'fila-dato fila-precio' }, enSoles(lote.precio_contado)),
-      ),
-    )));
-    if (!visibles.length) lista.append(h('li', { class: 'vacio' }, 'Ningún lote coincide con la búsqueda.'));
-    pie.textContent = visibles.length > 300 ? `Se muestran 300 de ${visibles.length}. Afina la búsqueda.` : `${visibles.length} lotes.`;
+    paginas.mostrar(visibles, desdeInicio);
+    pie.textContent = `${visibles.length} lotes.`;
   }
   pintar();
 
@@ -68,7 +70,7 @@ export function vistaLotes(ctx: Contexto): HTMLElement {
     ),
     conteos,
     h('div', { class: 'filtros' }, buscador, sectores.length > 1 ? selectorSector : null),
-    lista,
+    lista, paginas.controles,
     pie,
   );
 }
@@ -77,9 +79,10 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
   let lote = ctx.lotes.find(l => l.codigo === codigo);
   if (!lote) return;
   const mensajes = h('div', { class: 'mensajes' });
-  const estadoElegido = { valor: lote.estado };
+
+  const conflicto = h('div', { class: 'mensajes' });
   const botonesEstado = ESTADOS.map(e => h('label', { class: `opcion-estado opcion-${e}` },
-    h('input', { type: 'radio', name: 'estado', value: e, checked: e === lote!.estado, onchange: () => { estadoElegido.valor = e; } }),
+    h('input', { type: 'radio', name: 'estado', value: e, checked: e === lote!.estado }),
     h('span', {}, NOMBRE_ESTADO[e]),
   ));
   const precio = h('input', { id: 'precio', name: 'precio', inputmode: 'decimal', autocomplete: 'off', value: lote.precio_contado ?? '', placeholder: 'Vacío = a consultar' });
@@ -102,7 +105,8 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
 
   function leerFormulario(): Cambios | string {
     const cambios: Cambios = {};
-    if (estadoElegido.valor !== lote!.estado) cambios.estado = estadoElegido.valor;
+    const estado = ESTADOS.find((_, i) => botonesEstado[i].querySelector('input')!.checked)!;
+    if (estado !== lote!.estado) cambios.estado = estado;
     const nuevoPrecio = leerImporte(precio.value);
     if (Number.isNaN(nuevoPrecio)) return 'Escribe el precio como 35000 o 35000,50 (sin S/, puntos de miles ni espacios).';
     if (nuevoPrecio !== lote!.precio_contado) cambios.precio_contado = nuevoPrecio;
@@ -115,8 +119,42 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
     }
     if (JSON.stringify(planes) !== JSON.stringify(lote!.planes.map(p => ({ meses: p.meses, inicial: p.inicial, cuota: p.cuota })))) cambios.planes = planes;
     const textoNota = nota.value.trim() ? nota.value : null;
-    if (textoNota !== (lote!.nota ?? null)) cambios.nota = textoNota;
+    if (nota.value !== (lote!.nota ?? '') && textoNota !== (lote!.nota ?? null)) cambios.nota = textoNota;
     return cambios;
+  }
+
+  function mostrarConflicto(original: Lote, borrador: Lote, vigente: Lote) {
+    const caja = aviso(conflicto, 'error', 'Otra persona cambió el lote. Revisa los valores vigentes antes de guardar.');
+    function campo<T extends string | number | null>(nombre: string, antes: T, mio: T, actual: T, escribir: (v: T) => void) {
+      if (antes === actual) {
+        escribir(mio);
+        return;
+      }
+      escribir(actual);
+      const texto = (v: T) => v === null || v === '' ? '(vacío)' : String(v);
+      const fila = h('div', {}, `${nombre} vigente: ${texto(actual)}.`);
+      if (mio !== antes && mio !== actual) {
+        const recuperar = h('button', { type: 'button', class: 'boton boton-chico', onclick: () => {
+          escribir(mio);
+          recuperar.disabled = true;
+        } }, `Usar mi valor: ${texto(mio)}`);
+        fila.append(` Antes: ${texto(antes)}. `, recuperar);
+      }
+      caja.append(fila);
+    }
+    campo('Estado', original.estado, borrador.estado, vigente.estado, e => {
+      botonesEstado.forEach((b, i) => { b.querySelector('input')!.checked = ESTADOS[i] === e; });
+    });
+    campo('Precio', original.precio_contado, borrador.precio_contado, vigente.precio_contado,
+      v => { precio.value = String(v ?? ''); });
+    campo('Nota', original.nota ?? null, borrador.nota ?? null, vigente.nota ?? null, v => { nota.value = v ?? ''; });
+    for (const c of cuotas) {
+      for (const tipo of ['inicial', 'cuota'] as const) {
+        const valor = (l: Lote) => l.planes.find(p => p.meses === c.meses)?.[tipo] ?? null;
+        campo(`${tipo} a ${c.meses} meses`, valor(original), valor(borrador), valor(vigente),
+          v => { c[tipo].value = String(v ?? ''); });
+      }
+    }
   }
 
   const formulario = h('form', { method: 'dialog', class: 'editor', 'aria-labelledby': 'titulo-editor' },
@@ -132,7 +170,7 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
       h('p', { class: 'nota-chica' }, 'Deja las dos casillas vacías para quitar ese plazo.'),
     ),
     h('label', { class: 'campo', for: 'nota' }, 'Nota interna (no sale en la web)', nota),
-    mensajes,
+    conflicto, mensajes,
     h('div', { class: 'acciones' },
       h('button', { type: 'button', class: 'boton', onclick: () => dialogo.close() }, 'Cerrar'),
       guardar,
@@ -142,9 +180,12 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
 
   formulario.addEventListener('submit', async evento => {
     evento.preventDefault();
+    if (guardar.disabled) return;
     const cambios = leerFormulario();
     if (typeof cambios === 'string') { aviso(mensajes, 'error', cambios); return; }
     if (!Object.keys(cambios).length) { aviso(mensajes, 'info', 'No hay cambios que guardar.'); return; }
+    mensajes.replaceChildren();
+    formulario.inert = true;
     guardar.disabled = true;
     guardar.textContent = 'Guardando…';
     try {
@@ -153,14 +194,12 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
       const actualizado: Lote = { ...lote!, estado: vigente.estado, area_m2: vigente.area_m2, precio_contado: vigente.precio_contado,
         planes: vigente.planes, nota: vigente.nota, revision: vigente.revision };
       ctx.lotes = ctx.lotes.map(l => l.codigo === actualizado.codigo ? actualizado : l);
+      const original = lote!;
       lote = actualizado;
       pintarDetalle();
       alGuardar();
       if (resultado.conflicto) {
-        aviso(mensajes, 'error',
-          h('strong', {}, 'Otra persona cambió este lote mientras lo editabas. '),
-          `Ahora está ${NOMBRE_ESTADO[vigente.estado]}, con precio ${enSoles(vigente.precio_contado)}. `,
-          'Tus cambios siguen en el formulario: revísalos y guarda otra vez.');
+        mostrarConflicto(original, { ...original, ...cambios }, actualizado);
       } else {
         dialogo.close();
         ctx.avisar(`Lote ${actualizado.codigo} guardado. La web lo muestra en segundos.`);
@@ -168,6 +207,7 @@ function abrirEditor(ctx: Contexto, codigo: string, alGuardar: () => void) {
     } catch (error) {
       ctx.fallar(error, mensajes);
     } finally {
+      formulario.inert = false;
       guardar.disabled = false;
       guardar.textContent = 'Guardar';
     }

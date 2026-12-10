@@ -38,8 +38,10 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
   const libre = (): Vista["padding"] => {
     if (esCelular()) {
       const barra = app.querySelector(".barra")!.getBoundingClientRect().bottom;
-      const abajo = elegido ? Math.round(window.innerHeight * 0.52) : ($("panel").getBoundingClientRect().height || 120);
-      return { top: Math.round(barra) + 8, bottom: Math.round(Math.min(abajo, window.innerHeight * 0.6)) + 8, left: 8, right: 8 };
+      // con un lote elegido manda la hoja de la ficha (su alto real; si aún no se pintó, el 52 % de la pantalla)
+      const abajo = elegido ? ($("ficha").getBoundingClientRect().height || Math.round(window.innerHeight * 0.52))
+                            : ($("panel").getBoundingClientRect().height || 120);
+      return { top: Math.round(barra) + 8, bottom: Math.round(Math.min(abajo, window.innerHeight * 0.68)) + 8, left: 8, right: 8 };
     }
     return { top: 72, bottom: 24, left: $("panel").offsetWidth + 32, right: elegido ? $("ficha").offsetWidth + 32 : 24 };
   };
@@ -93,7 +95,12 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
       mapa = m;
       if (import.meta.env.DEV) Object.assign(window, { __mapa: m });
       m.apagar(apagados);
-      if (elegido) { m.marcar(elegido); m.irA(elegido, false); }
+      // el lote del enlace directo: se encuadra cuando el mapa ya tiene su tamaño y su estilo (antes, el padding de
+      // la ficha no cabía en el lienzo recién creado y el lote quedaba fuera de lo visible)
+      if (elegido) {
+        m.marcar(elegido);
+        void m.listo.then(() => requestAnimationFrame(() => { if (elegido && !m.en3d) { m.redimensionar(); m.irA(elegido, false); } }));
+      }
       m.alMostrarLotes(() => {
         if (vistaActual === "mapa") { previa?.quitar(); previa = null; app.classList.add("con-mapa"); }
       });
@@ -334,7 +341,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     estado.textContent = "";
     try {
       const r = await fetch("/api/visitas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
-      const j = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
+      const j = (await r.json().catch(() => ({}))) as { id?: string | number; error?: string };
       if (r.status !== 201) throw new Error(j.error ? `${j.error} (${r.status})` : `error ${r.status}`);
       estado.className = "visita-estado ok";
       estado.innerHTML = `<b>¡Visita agendada!</b> Código ${escapar(j.id ?? "")}. En un proyecto real, la inmobiliaria te escribiría para confirmar; aquí es solo una demostración.`;

@@ -1,0 +1,87 @@
+{
+  "v": 1,
+  "revision": 6,
+  "proyecto": [
+    {
+      "url": "/media/galeria/1.webp",
+      "srcset": "/media/galeria/1-800.webp 800w, /media/galeria/1.webp 1600w",
+      "titulo": "Vista general del masterplan · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    },
+    {
+      "url": "/media/galeria/2.webp",
+      "srcset": "/media/galeria/2-800.webp 800w, /media/galeria/2.webp 1600w",
+      "titulo": "Llegando: el proyecto entre los cerros · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    },
+    {
+      "url": "/media/galeria/3.webp",
+      "srcset": "/media/galeria/3-800.webp 800w, /media/galeria/3.webp 1600w",
+      "titulo": "La plaza central y su óvalo · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    },
+    {
+      "url": "/media/galeria/4.webp",
+      "srcset": "/media/galeria/4-800.webp 800w, /media/galeria/4.webp 1600w",
+      "titulo": "El pórtico de ingreso y la alameda · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    },
+    {
+      "url": "/media/galeria/5.webp",
+      "srcset": "/media/galeria/5-800.webp 800w, /media/galeria/5.webp 1600w",
+      "titulo": "Parque Las Dunas · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    },
+    {
+      "url": "/media/galeria/6.webp",
+      "srcset": "/media/galeria/6-800.webp 800w, /media/galeria/6.webp 1600w",
+      "titulo": "Lotes de la Etapa 1 frente al parque · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 1600,
+      "alto": 1000
+    }
+  ],
+  "lotes": {},
+  "lugares": {
+    "portico": {
+      "url": "/media/lugares/portico.webp",
+      "titulo": "Pórtico de ingreso · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    },
+    "plaza": {
+      "url": "/media/lugares/plaza.webp",
+      "titulo": "Plaza central · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    },
+    "parque-los-medanos": {
+      "url": "/media/lugares/parque-los-medanos.webp",
+      "titulo": "Parque Los Médanos · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    },
+    "parque-las-dunas": {
+      "url": "/media/lugares/parque-las-dunas.webp",
+      "titulo": "Parque Las Dunas · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    },
+    "club": {
+      "url": "/media/lugares/club.webp",
+      "titulo": "Club Arenisca · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    },
+    "mirador": {
+      "url": "/media/lugares/mirador.webp",
+      "titulo": "Mirador de los cerros · render de la maqueta 3D (proyecto ficticio)",
+      "ancho": 800,
+      "alto": 500
+    }
+  }
+}

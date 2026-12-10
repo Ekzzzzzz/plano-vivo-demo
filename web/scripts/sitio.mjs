@@ -57,12 +57,16 @@ export function sitio({ raiz }) {
   const json = (ruta) => { const a = archivo(ruta); try { return a ? JSON.parse(readFileSync(a, "utf8")) : null; } catch { return null; } };
   const lista = (dir) => { const a = []; for (const base of conSustituto ? [publico, sustituto] : [publico]) { const d = join(base, dir); if (existsSync(d)) for (const n of readdirSync(d)) if (!a.includes(n)) a.push(n); } return a; };
 
-  /** La foto (o video) de fondo de la portada que entregue la pieza marca: /media/portada[-<ancho>].{avif,webp,jpg} */
+  /**
+   * La foto (o video) de fondo de la portada: /media/portada[-<ancho>].{avif,webp,jpg} (horizontal) y, si hay,
+   * /media/portada-movil[-<ancho>].{…} (vertical, liviana: la primera pantalla del celular). Con las dos se arma un
+   * <picture>: el <img> lleva la del celular y un <source media="(min-width: 700px)"> la horizontal.
+   */
   function portada() {
     const fotos = [], videos = [];
     for (const dir of ["media", "media/portada"]) {
       for (const n of lista(dir)) {
-        const m = n.match(/^portada(?:[-_@](\d+)w?)?\.(avif|webp|jpe?g|png)$/i);
+        const m = n.match(/^portada(-movil)?(?:[-_@](\d+)w?)?\.(avif|webp|jpe?g|png)$/i);
         const v = n.match(/^portada.*\.(mp4|webm)$/i);
         const ruta = `/${dir}/${n}`;
         if (v) videos.push({ ruta, tipo: TIPOS["." + v[1].toLowerCase()] });
@@ -70,24 +74,37 @@ export function sitio({ raiz }) {
         const a = archivo(ruta);
         const dim = medida(readFileSync(a));
         if (!dim) continue;
-        fotos.push({ ruta, formato: m[2].toLowerCase().replace("jpeg", "jpg"), ancho: dim[0], alto: dim[1], bytes: statSync(a).size });
+        fotos.push({ ruta, movil: !!m[1], formato: m[3].toLowerCase().replace("jpeg", "jpg"), ancho: dim[0], alto: dim[1], bytes: statSync(a).size });
       }
     }
-    if (!fotos.length) return null;
-    const porFormato = {};
-    for (const f of fotos) (porFormato[f.formato] ??= []).push(f);
-    for (const l of Object.values(porFormato)) l.sort((a, b) => a.ancho - b.ancho);
-    const base = porFormato.webp ?? porFormato.jpg ?? porFormato.png ?? porFormato.avif;
-    const srcset = (l) => l.map((f) => `${f.ruta} ${f.ancho}w`).join(", ");
-    const mayor = base.at(-1);
-    const medio = base.find((f) => f.ancho >= 1170) ?? mayor;
-    return { srcset: srcset(base), src: medio.ruta, ancho: mayor.ancho, alto: mayor.alto, avif: porFormato.avif && porFormato.avif !== base ? srcset(porFormato.avif) : null, video: videos[0] ?? null };
+    const juego = (lista) => {
+      if (!lista.length) return null;
+      const porFormato = {};
+      for (const f of lista) (porFormato[f.formato] ??= []).push(f);
+      for (const l of Object.values(porFormato)) l.sort((a, b) => a.ancho - b.ancho);
+      const base = porFormato.webp ?? porFormato.jpg ?? porFormato.png ?? porFormato.avif;
+      const srcset = (l) => l.map((f) => `${f.ruta} ${f.ancho}w`).join(", ");
+      const mayor = base.at(-1);
+      const medio = base.find((f) => f.ancho >= 1170) ?? mayor;
+      return { srcset: srcset(base), src: medio.ruta, ancho: mayor.ancho, alto: mayor.alto, avif: porFormato.avif && porFormato.avif !== base ? srcset(porFormato.avif) : null };
+    };
+    const ancha = juego(fotos.filter((f) => !f.movil));
+    const movil = juego(fotos.filter((f) => f.movil));
+    if (!ancha && !movil) return null;
+    return { ...(ancha ?? movil), movil: ancha && movil ? movil : null, video: videos[0] ?? null };
   }
 
   /** Fondo del mapa 2D: /suelo/suelo.json o la clave "suelo" de /relieve/relieve.json */
   function suelo() {
     const s = json("/suelo/suelo.json") ?? json("/relieve/relieve.json")?.suelo ?? null;
     if (!s) return null;
+    // teselas guardadas hasta zoom_archivos y, más cerca, pintadas en el navegador (demo/marca/suelo.py, src/suelo.ts)
+    if (s.tipo === "teselas" && s.detalle && s.rangos) {
+      return { tipo: "pintado", url: s.url, pixeles: s.pixeles ?? 512, tileSize: s.tileSize ?? 256, minzoom: s.minzoom, maxzoom: s.maxzoom,
+               zoomArchivos: s.zoom_archivos, rangos: s.rangos, bounds: s.bounds, fondo: s.fondo ?? null,
+               detalle: { centro: s.detalle.centro, kx: s.detalle.kx, ky: s.detalle.ky, grava: s.detalle.grava, plataforma: s.detalle.plataforma },
+               atribucion: s.atribucion ?? "" };
+    }
     const bounds = s.bounds ?? s.caja ?? null;
     let coords = s.coordinates ?? s.coordenadas ?? s.esquinas ?? null;
     if (!coords && bounds) { const [o, su, e, n] = bounds; coords = [[o, n], [e, n], [e, su], [o, su]]; }
@@ -115,9 +132,18 @@ export function sitio({ raiz }) {
     try { lugar = JSON.parse(readFileSync(join(repo, "demo", "lugar.json"), "utf8")); } catch { /* lo escribe la pieza marca */ }
     const p = portada();
     let fondo = "";
-    if (p) {
+    if (p?.movil) {
+      // vertical para el celular (el <img>, que es lo que pide la primera pantalla) y horizontal desde 700 px
+      const m = p.movil;
+      fondo = `<picture>${p.avif ? `<source media="(min-width: 700px)" type="image/avif" srcset="${p.avif}" sizes="100vw" />` : ""}`
+        + `<source media="(min-width: 700px)" srcset="${p.srcset}" sizes="100vw" width="${p.ancho}" height="${p.alto}" />`
+        + `${m.avif ? `<source type="image/avif" srcset="${m.avif}" sizes="100vw" />` : ""}`
+        + `<img class="hero-foto" src="${m.src}" srcset="${m.srcset}" sizes="100vw" width="${m.ancho}" height="${m.alto}" alt="" fetchpriority="high" decoding="async" /></picture>`;
+    } else if (p) {
       const img = `<img class="hero-foto" src="${p.src}" srcset="${p.srcset}" sizes="100vw" width="${p.ancho}" height="${p.alto}" alt="" fetchpriority="high" decoding="async" />`;
       fondo = p.avif ? `<picture><source type="image/avif" srcset="${p.avif}" sizes="100vw" />${img}</picture>` : img;
+    }
+    if (p) {
       if (p.video) fondo += `<video class="hero-video" muted loop playsinline preload="none" data-src="${p.video.ruta}" aria-hidden="true"></video>`;
     } else if (plano) {
       fondo = svgPlano(plano, mapa, "hero-plano");
@@ -214,7 +240,8 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
         const ok = b && typeof b.nombre === "string" && b.nombre.trim().length >= 2 && typeof b.contacto === "string" && b.contacto.trim().length >= 5
           && typeof b.lote === "string" && typeof b.proyecto === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.fecha ?? "");
         if (!ok) return responder(res, 400, { error: "datos incompletos" });
-        const id = `V-${String(api.visitas.length + 1).padStart(4, "0")}`;
+        // número, como la función del borde (borde/functions/api/visitas.ts)
+        const id = api.visitas.length + 1;
         api.visitas.push({ id, ...b });
         return responder(res, 201, { id });
       }
@@ -239,8 +266,7 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
     load(id) {
       if (id !== "\0virtual:recursos") return null;
       const plano = json("/datos/plano.json");
-      const proyecto = { slug: plano?.proyecto ?? "brisas-de-arenisca", nombre: plano?.nombre ?? "Brisas de Arenisca", financiamiento: plano?.financiamiento ?? null };
-      return `export const proyecto = ${JSON.stringify(proyecto)};\nexport const suelo = ${JSON.stringify(suelo())};\nexport const relieve = ${JSON.stringify(relieve())};\n`;
+      const proyecto = { slug: plano?.proyecto ?? "brisas-de-arenisca", nombre: plano?.nombre ?? "Brisas de Arenisca", financiamiento: plano?.financiamiento ?? null };      return `export const proyecto = ${JSON.stringify(proyecto)};\nexport const suelo = ${JSON.stringify(suelo())};\nexport const relieve = ${JSON.stringify(relieve())};\n`;
     },
     transformIndexHtml: { order: "pre", handler: html },
     configureServer(server) { server.middlewares.use(middleware); },

@@ -173,3 +173,26 @@ test('fuente de Cloudflare: lee KV y agenda por la RPC de Supabase (fetch simula
     globalThis.fetch = original;
   }
 });
+
+test('visitas admite exactamente 4096 bytes y cancela el flujo al primer fragmento que excede el límite', async () => {
+  const json = JSON.stringify(VALIDA);
+  const completo = json + ' '.repeat(4096 - Buffer.byteLength(json));
+  assert.equal((await enviar(completo)).estado, 201);
+  let lecturas = 0;
+  let cancelado = false;
+  const body = new ReadableStream({
+    pull(c) {
+      lecturas++;
+      assert.ok(lecturas <= 2);
+      c.enqueue(new Uint8Array(lecturas === 1 ? 4096 : 1));
+    },
+    cancel() { cancelado = true; },
+  }, { highWaterMark: 0 });
+  const request = pedir('/api/visitas', { method: 'POST', headers: { 'content-type': 'application/json' }, body, duplex: 'half' });
+  const fuente = fuenteFalsa();
+  const respuesta = await visitas({ request, env: { FUENTE: fuente }, params: {} });
+  assert.equal(respuesta.status, 413);
+  assert.equal(lecturas, 2);
+  assert.equal(cancelado, true);
+  assert.deepEqual(fuente.guardadas, []);
+});

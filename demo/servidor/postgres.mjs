@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { baseConMigracion, claveDelPublicador } from '../../db/apoyo/postgres17.mjs';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-export const DIR_DEMO = join(RAIZ, '.tmp', 'demo');
+const DIR_DEMO = join(RAIZ, '.tmp', 'demo');
 const ANADIDO = join(RAIZ, 'borde', 'sql', 'medios-y-visitas.sql');
 const SEMILLA_REAL = join(RAIZ, 'demo', 'semilla');
 const SEMILLA_MINIMA = fileURLToPath(new URL('./semilla-minima.json', import.meta.url));
@@ -45,11 +45,29 @@ function puertoLibre() {
   });
 }
 
-/** Levanta el cluster en .tmp/demo/pg-*. */
-async function levantarCluster(registro) {
+export async function crearTemporal() {
   await mkdir(DIR_DEMO, { recursive: true });
+  const ruta = await mkdtemp(join(DIR_DEMO, 'instancia-'));
+  return { ruta, borrar: () => rm(ruta, { force: true, recursive: true }) };
+}
+
+// La biblioteca toma el directorio del archivo de initdb de TMPDIR, que es global al proceso.
+let ultimoInit = Promise.resolve();
+function inicializar(servidor, temporal) {
+  const inicio = ultimoInit.then(async () => {
+    const anterior = process.env.TMPDIR;
+    process.env.TMPDIR = temporal;
+    try { await servidor.initialise(); } finally {
+      if (anterior === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = anterior;
+    }
+  });
+  ultimoInit = inicio.catch(() => {});
+  return inicio;
+}
+
+/** Levanta el cluster dentro de la carpeta exclusiva de esta instancia. */
+async function levantarCluster(temporal, registro) {
   const port = await puertoLibre();
-  const temporal = await mkdtemp(join(DIR_DEMO, 'pg-'));
   const password = randomBytes(18).toString('base64url');
   const servidor = new EmbeddedPostgres({
     databaseDir: join(temporal, 'datos'),
@@ -79,14 +97,9 @@ async function levantarCluster(registro) {
     apagado = true;
     await Promise.allSettled([...abiertos].map(c => c.end()));
     try { await servidor.stop(); } catch { /* ya estaba detenido */ }
-    await rm(temporal, { recursive: true, force: true });
   }
   try {
-    const tmpPrevio = process.env.TMPDIR;
-    process.env.TMPDIR = temporal; // initdb escribe un archivo efímero en os.tmpdir()
-    try { await servidor.initialise(); } finally {
-      if (tmpPrevio === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = tmpPrevio;
-    }
+    await inicializar(servidor, temporal);
     await servidor.start();
   } catch (error) {
     await apagar();
@@ -176,10 +189,16 @@ async function sembrar(db, ruta, registro) {
  * - `apagar()`.
  */
 export async function levantarBase({ semilla = SEMILLA_REAL, registro = console.log } = {}) {
-  const cluster = await levantarCluster(registro);
+  const temporal = await crearTemporal();
+  let cluster;
+  async function apagar() {
+    try { await cluster?.apagar(); } finally { await temporal.borrar(); }
+  }
   try {
+    cluster = await levantarCluster(temporal.ruta, registro);
     const { db, conectarApi } = await baseConMigracion(cluster);
     await db.query('set role propietario');
+    await db.query("set plano.origen_medios = '/supabase'");
     await db.query(await readFile(ANADIDO, 'utf8'));
     await db.query('reset role');
     await sembrar(db, semilla, registro);
@@ -189,9 +208,9 @@ export async function levantarBase({ semilla = SEMILLA_REAL, registro = console.
     const clave = await claveDelPublicador(db);
     const publicador = await cluster.conectar({ user: 'publicador', password: clave, database: 'plano' });
     const api = await grupo(conectarApi, 6);
-    return { db, api, publicador, apagar: cluster.apagar };
+    return { db, api, publicador, temporal: temporal.ruta, apagar };
   } catch (error) {
-    await cluster.apagar();
+    await apagar();
     throw error;
   }
 }

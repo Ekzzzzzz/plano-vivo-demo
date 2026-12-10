@@ -58,6 +58,7 @@ export function hace(ms: number): string {
   return m < 60 ? `hace ${m} min` : `hace ${Math.round(m / 60)} h`;
 }
 
-export function escapar(t: string): string {
-  return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+/** Para meter texto en HTML. Acepta números (el id de una visita llega como número desde el borde). */
+export function escapar(t: string | number): string {
+  return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

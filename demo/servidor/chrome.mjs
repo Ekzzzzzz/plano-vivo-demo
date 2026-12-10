@@ -17,8 +17,12 @@ export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto 
   if (libre < 2048) throw new Error(`Chrome necesita 2 GB de RAM disponibles (hay ${libre} MB): espera a que termine otro trabajo.`);
   mkdirSync(carpetaPerfiles, { recursive: true });
   const perfil = mkdtempSync(join(resolve(carpetaPerfiles), 'chrome-'));
+  // Composición por GPU emulada (SwiftShader por ANGLE), como un celular real, y no `--disable-gpu`: con la
+  // composición por software, la hoja de la ficha (un contenedor con scroll: `overflow: hidden auto`) tapaba el
+  // lienzo de WebGL del mapa con un rectángulo del color de fondo en las capturas, cosa que no pasa con GPU.
   const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
-    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--disable-gpu', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
   let cerrado = false;
   async function cerrar() {
     if (cerrado) return;
@@ -26,7 +30,7 @@ export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto 
     try { ws?.close(); } catch { /* ya cerrado */ }
     try { chrome.kill(); } catch { /* ya terminó */ }
     await new Promise(r => { if (chrome.exitCode !== null) r(); else { chrome.once('exit', r); setTimeout(r, 3000); } });
-    rmSync(perfil, { recursive: true, force: true });
+    rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }
   let ws;
   try {

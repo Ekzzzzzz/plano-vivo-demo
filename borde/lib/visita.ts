@@ -5,8 +5,8 @@ import type { Visita } from './tipos.ts';
 export type ErrorCampo = { campo: string; mensaje: string };
 
 const CODIGO_LOTE = /^[A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+$/;
-const CORREO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
-const TELEFONO = /^\+?[\d\s()-]{7,20}$/;
+const CORREO = /^[a-z0-9_%+'-]+(?:\.[a-z0-9_%+'-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+const TELEFONO = /^\+?[0-9 ()-]{7,20}$/;
 
 /** Fecha de hoy en Lima (UTC-5, sin horario de verano), como AAAA-MM-DD. */
 export function hoyEnLima(ahora = Date.now()): string {
@@ -46,11 +46,11 @@ export function validarVisita(entrada: unknown, ahora = Date.now()): { visita: V
   }
 
   const nombre = textoDe(datos.nombre) ?? '';
-  if (nombre.length < 2 || nombre.length > 120) errores.push({ campo: 'nombre', mensaje: 'Escribe tu nombre (2 a 120 caracteres).' });
+  if ([...nombre].length < 2 || [...nombre].length > 120) errores.push({ campo: 'nombre', mensaje: 'Escribe tu nombre (2 a 120 caracteres).' });
 
   const contacto = textoDe(datos.contacto) ?? '';
   const digitos = contacto.replace(/\D/g, '').length;
-  if (contacto.length > 160 || !(CORREO.test(contacto) || (TELEFONO.test(contacto) && digitos >= 7 && digitos <= 15))) {
+  if (contacto.length > 160 || !((CORREO.test(contacto) && contacto.indexOf('@') <= 64) || (TELEFONO.test(contacto) && digitos >= 7 && digitos <= 15))) {
     errores.push({ campo: 'contacto', mensaje: 'Escribe un correo o un teléfono para confirmarte la visita.' });
   }
 
@@ -65,7 +65,7 @@ export function validarVisita(entrada: unknown, ahora = Date.now()): { visita: V
   let mensaje = '';
   if (datos.mensaje !== undefined && datos.mensaje !== null) {
     const texto = textoDe(datos.mensaje);
-    if (texto === null || texto.length > 1000) errores.push({ campo: 'mensaje', mensaje: 'El mensaje puede tener hasta 1000 caracteres.' });
+    if (texto === null || [...texto].length > 1000) errores.push({ campo: 'mensaje', mensaje: 'El mensaje puede tener hasta 1000 caracteres.' });
     else mensaje = texto;
   }
 

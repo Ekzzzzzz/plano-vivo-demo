@@ -1,9 +1,9 @@
 // La Maqueta 3D (se descarga solo al pedirla): terreno con el relieve de la pieza marca (cerros afuera, plataforma
 // plana adentro), manzanas y lotes levantados con su color de estado, parques con árboles 3D, plaza con óvalo y pileta,
-// pórtico de ingreso, etiquetas flotantes de lugares (mapa.ts) y un vuelo de cámara de "lejos" a "general".
+// pórtico de ingreso, etiquetas flotantes de lugares (mapa.ts) y un vuelo de cámara de "lejos" al proyecto encuadrado.
 // Todo con capas de MapLibre (raster-dem + hillshade + fill-extrusion): sin modelos que descargar; los árboles y el
 // pórtico se arman aquí a partir de puntos del plano.
-import type { ExpressionSpecification, GeoJSONSource, Map as MapaGL, PaddingOptions } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapaGL } from "maplibre-gl";
 import { relieve } from "virtual:recursos";
 import { COLOR, ESTADO } from "./colores";
 import { dentro, metros } from "./geo";
@@ -11,9 +11,36 @@ import type { Plano, Punto } from "./tipos";
 import type { Vivo } from "./vivo";
 
 type XY = [number, number];
+type Margen = { top: number; right: number; bottom: number; left: number };
+type Valor = unknown;
+/** Leer y poner propiedades de pintura de capas que no son de esta pieza (sus tipos exactos no se conocen aquí) */
+const pintura = (m: MapaGL) => {
+  const s = m as unknown as { getPaintProperty(c: string, n: string): unknown; setPaintProperty(c: string, n: string, v: unknown): void };
+  return { leer: (c: string, n: string) => s.getPaintProperty(c, n), poner: (c: string, n: string, v: unknown) => s.setPaintProperty(c, n, v) };
+};
 const ANTES_DE = "nombres-calles";
 const CAPAS_2D = ["lotes", "lotes-trama", "lotes-borde", "lotes-halo", "lotes-elegido", "arboles"];
-const CAPAS_3D = ["m3-sombra", "m3-base", "m3-lotes", "m3-lotes-trama"];
+const CAPAS_3D = ["m3-sombra", "m3-base", "m3-lotes", "m3-lotes-trama", "m3-elegido"];
+
+/** Cuánto se levantan los cerros: el relieve de la zona es suave y la maqueta luce más con algo de exageración */
+const EXAGERACION = 2.2;
+/** El terreno en 3D: casi blanco, como una maqueta de arquitecto */
+const TERRENO_3D = "#f4f1ea";
+/**
+ * El fondo aéreo (capas "suelo*" de la pieza fondo) en 3D: se aclara y se desatura para que la maqueta siga
+ * viéndose clara. Para apagarlo del todo en 3D, poner opacidad: 0.
+ */
+const SUELO_3D = { opacidad: 0.85, saturacion: -0.45, brilloMin: 0.22 };
+/** Los nombres de manzana en 3D: solo al acercarse (en la vista general se amontonan) */
+const ZOOM_MZ_3D = 17.6;
+/** Inclinación de la vista general en 3D y cielo libre arriba (fracción del alto libre) para que se vean los cerros */
+const PITCH_GENERAL = 62;
+const PITCH_CELULAR = 50;
+/** El vuelo de entrada: cuánto más lejos empieza (niveles de zoom), su inclinación, el giro y la duración */
+const VUELO = { alejar: 3, pitch: 76, giro: -75, ms: 6500 };
+const CIELO = 0.16;
+/** Margen alrededor del proyecto en la vista general (fracción del lado menor del área libre) */
+const MARGEN = 0.05;
 
 /** Paso de metros locales a [lng, lat] y vuelta */
 function conversor(centro: Punto) {
@@ -24,7 +51,7 @@ function conversor(centro: Punto) {
   };
 }
 
-/** Encoge un polígono convexo `d` metros hacia adentro (separa los lotes con una ranura clara) */
+/** Encoge un polígono convexo `d` metros hacia adentro (separa los lotes con una ranura clara); d < 0 lo agranda */
 export function encoger(poly: XY[], d: number): XY[] {
   const n = poly.length;
   let area = 0;
@@ -62,32 +89,59 @@ function rectangulo([cx, cy]: XY, ancho: number, largo: number, ang: number): XY
   });
 }
 
+const desplazar = ([x, y]: XY, u: XY, d: number): XY => [x + u[0] * d, y + u[1] * d];
+
 /** Número estable 0–1 por índice (cada árbol sale siempre igual) */
 const azar = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 const VERDES = ["#5f8f4a", "#6b9a50", "#557f43", "#78a65a", "#4f7a3f"];
+/** Copa redondeada: radios y alturas relativas de cada piso (una esfera aplanada hecha de prismas) */
+const COPA = [[0.62, 0.0, 0.16], [0.92, 0.16, 0.38], [1.0, 0.38, 0.62], [0.82, 0.62, 0.84], [0.48, 0.84, 1.0]] as const;
+const aclarar = (hex: string, k: number) => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+};
+/**
+ * El centro de cámara que corre la escena (dx, dy) píxeles hacia arriba/izquierda: lo que se ve en (x+dx, y+dy)
+ * pasa a (x, y). Solo con project() (matemática pura): unproject() con relieve lee el último cuadro dibujado y
+ * no sirve para probar cámaras sin dibujar.
+ */
+function correr(m: MapaGL, centro: Punto, dx: number, dy: number): Punto {
+  const e = 1e-4;
+  const p0 = m.project(centro), pe = m.project([centro[0] + e, centro[1]]), pn = m.project([centro[0], centro[1] + e]);
+  const a = (pe.x - p0.x) / e, b = (pn.x - p0.x) / e, c = (pe.y - p0.y) / e, d = (pn.y - p0.y) / e;
+  const det = a * d - b * c;
+  if (Math.abs(det) < 1e-9) return centro;
+  // mover el centro (u, v) grados mueve la escena -J·(u, v) en pantalla; se busca J·(u, v) = (dx, dy)
+  return [centro[0] + (d * dx - b * dy) / det, centro[1] + (-c * dx + a * dy) / det];
+}
+const suavizar = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export class Maqueta3D {
   private conv;
   private activa = false;
   private elegido: string | null = null;
+  private antes: { fondo?: Valor; suelo: Map<string, [Valor, Valor, Valor]>; mz?: [number, number] } = { suelo: new Map() };
 
   constructor(private mapa: MapaGL, private plano: Plano, private vivo: Vivo) {
     this.conv = conversor(plano.centro);
     if (relieve) {
       mapa.addSource("relieve", {
-        type: "raster-dem", tiles: relieve.tiles, encoding: relieve.encoding, tileSize: relieve.tileSize,
+        // rutas del sitio → absolutas: el worker de MapLibre no resuelve rutas relativas
+        type: "raster-dem", tiles: relieve.tiles.map((t) => new URL(t, location.origin).href.replace(/%7B/g, "{").replace(/%7D/g, "}")), encoding: relieve.encoding, tileSize: relieve.tileSize,
         minzoom: relieve.minzoom, maxzoom: relieve.maxzoom, ...(relieve.bounds ? { bounds: relieve.bounds as [number, number, number, number] } : {}),
         attribution: relieve.atribucion,
       });
       const antes = mapa.getLayer("limite") ? "limite" : undefined;
       mapa.addLayer({
         id: "m3-sombra", type: "hillshade", source: "relieve", layout: { visibility: "none" },
-        paint: { "hillshade-shadow-color": "#9c9384", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#cfc6b5",
-                 "hillshade-exaggeration": 0.55, "hillshade-illumination-direction": 300 },
+        paint: { "hillshade-shadow-color": "#8d877c", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#c9c1b2",
+                 "hillshade-exaggeration": 0.62, "hillshade-illumination-direction": 300 },
       }, antes);
     }
     mapa.addSource("m3", { type: "geojson", data: this.objetos() });
     mapa.addSource("m3-lotes", { type: "geojson", promoteId: "id", data: this.lotes() });
+    mapa.addSource("m3-elegido", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     const alto: ExpressionSpecification = ["case", ["boolean", ["feature-state", "elegido"], false], 3.2, ["boolean", ["feature-state", "apagado"], false], 0.55, 1.05];
     mapa.addLayer({
       id: "m3-base", type: "fill-extrusion", source: "m3", layout: { visibility: "none" },
@@ -108,6 +162,11 @@ export class Maqueta3D {
       layout: { visibility: "none" },
       paint: { "fill-extrusion-pattern": ["match", ["get", "estado"], "separado", "rayas", "puntos"],
                "fill-extrusion-base": 0.35, "fill-extrusion-height": alto, "fill-extrusion-vertical-gradient": false },
+    }, ANTES_DE);
+    // el lote elegido: un marco claro que lo rodea y sobresale (se distingue en cualquier estado)
+    mapa.addLayer({
+      id: "m3-elegido", type: "fill-extrusion", source: "m3-elegido", layout: { visibility: "none" },
+      paint: { "fill-extrusion-color": COLOR.elegidoHalo, "fill-extrusion-base": 0, "fill-extrusion-height": 3.55, "fill-extrusion-vertical-gradient": true },
     }, ANTES_DE);
   }
 
@@ -139,21 +198,30 @@ export class Maqueta3D {
         anillo.forEach((q, i) => { if (i % 2 === 0) add(circulo(q, 1.1, 7, i), 0.3, 0.75, i % 4 ? COLOR.flores : "#f2d27a"); });
       }
     }
-    // pórtico: dos columnas y una viga con el color de la marca
+    // pórtico: dos torres de piedra clara, un dintel con el color de la marca, muros laterales y una caseta
     if (p.portico) {
       const c = aXY(p.portico.c);
-      const ang = -((p.portico.rumbo) * Math.PI) / 180; // eje de la avenida → la viga va perpendicular
-      const ux: XY = [Math.cos(ang), Math.sin(ang)];
-      const w = p.portico.ancho_m / 2 + 1.6;
+      const ang = -((p.portico.rumbo) * Math.PI) / 180; // eje de la avenida → el dintel va perpendicular
+      const ux: XY = [Math.cos(ang), Math.sin(ang)];   // a lo ancho de la avenida
+      const uy: XY = [-ux[1], ux[0]];                   // a lo largo de la avenida
+      const w = p.portico.ancho_m / 2 + 2.2;
       const marca = getComputedStyle(document.documentElement).getPropertyValue("--marca-primario").trim() || "#b86a3c";
       for (const k of [-1, 1]) {
-        const pc: XY = [c[0] + ux[0] * w * k, c[1] + ux[1] * w * k];
-        add(rectangulo(pc, 2.6, 2.6, ang), 0, 8.6, "#ede6d8");
-        add(rectangulo([c[0] + ux[0] * (w + 4.2) * k, c[1] + ux[1] * (w + 4.2) * k], 5.5, 1.2, ang), 0, 2.4, "#ded5c4");
+        const torre = desplazar(c, ux, w * k);
+        add(rectangulo(torre, 4.2, 4.2, ang), 0, 1.0, "#d9cfbd");                 // zócalo
+        add(rectangulo(torre, 3.4, 3.4, ang), 1.0, 12.5, "#f1ebe0");              // torre
+        add(rectangulo(torre, 4.0, 4.0, ang), 12.5, 13.3, "#e2d8c6");             // remate
+        const muro = desplazar(c, ux, (w + 9.5) * k);
+        add(rectangulo(muro, 15, 1.1, ang), 0, 3.2, "#e6ddcc");                   // muro lateral
+        add(rectangulo(desplazar(muro, ux, 7 * k), 1.6, 1.6, ang), 0, 4.2, "#d9cfbd");
       }
-      add(rectangulo(c, 2 * w + 3.6, 1.8, ang), 6.8, 8.4, marca);
-      add(rectangulo(c, 2 * w + 4.4, 2.4, ang), 8.4, 8.8, "#ede6d8");
-      add(rectangulo(c, 0.9, p.portico.ancho_m * 0.15, ang + Math.PI / 2), 0, 1.0, "#ded5c4");
+      add(rectangulo(c, 2 * w + 3.4, 2.6, ang), 9.6, 11.8, marca);                // dintel
+      add(rectangulo(c, 2 * w + 4.6, 3.4, ang), 11.8, 12.3, "#f6f1e8");
+      add(rectangulo(desplazar(c, uy, -1.4), 2 * w - 2, 0.25, ang), 10.1, 11.3, "#f6f1e8"); // franja clara del dintel
+      add(rectangulo(c, 1.2, p.portico.ancho_m * 0.22, ang + Math.PI / 2), 0, 0.9, "#ded5c4"); // separador central
+      const caseta = desplazar(desplazar(c, ux, 3.2), uy, 7);
+      add(rectangulo(caseta, 3.2, 4.2, ang), 0, 3.1, "#f7f4ee");
+      add(rectangulo(caseta, 4.2, 5.2, ang), 3.1, 3.5, marca);
     }
     // club y mirador, si caen fuera de los lotes
     const libre = (q: Punto) => !p.lotes.some((l) => dentro(q, l.poly));
@@ -163,6 +231,7 @@ export class Maqueta3D {
       if (l.tipo === "club" && libre(l.c)) {
         add(rectangulo([c[0], c[1] - 12], 30, 14, ang), 0.2, 4.6, "#f7f4ee");
         add(rectangulo([c[0], c[1] - 12], 33, 17, ang), 4.6, 5.1, "#d8d0c2");
+        add(rectangulo([c[0], c[1] + 6], 22, 11, ang), 0, 0.3, "#efe9dd");
         add(rectangulo([c[0], c[1] + 6], 18, 8, ang), 0, 0.35, "#7cc3dc");
       }
       if (l.tipo === "mirador" && libre(l.c)) {
@@ -170,29 +239,31 @@ export class Maqueta3D {
         add(rectangulo(c, 6, 6, ang), 7.5, 8, marcaOscura());
       }
     }
-    // árboles: tronco y copa en prismas apilados (redonda, ancha o palmera)
+    // árboles: tronco y copa redondeada (pisos de prismas) o palmera con hojas en estrella
     p.arboles.forEach(([lng, lat, h, tipo], i) => {
       const c = aXY([lng, lat]);
       const z = azar(i);
-      const verde = VERDES[i % VERDES.length]!, verde2 = VERDES[(i + 2) % VERDES.length]!;
+      const verde = VERDES[i % VERDES.length]!;
       if (tipo === "palmera") {
         const a = Math.max(5, h);
+        const verde2 = VERDES[(i + 2) % VERDES.length]!;
         add(circulo(c, 0.24, 6), 0, a - 0.5, "#9a7b58");
         add(circulo(c, 2.9 + z * 0.5, 8, z * 6, 0.55), a - 0.85, a - 0.35, verde);
         add(circulo(c, 2.1 + z * 0.3, 8, z * 6 + 0.39, 0.45), a - 0.35, a + 0.15, verde2);
         add(circulo(c, 0.7, 6), a - 0.5, a + 0.35, "#6d8f46");
-      } else if (tipo === "huarango") {
-        const a = Math.max(4, h);
-        add(circulo(c, 0.3, 6), 0, a * 0.5, "#7a5b3e");
-        add(circulo(c, a * 0.5, 10, z), a * 0.45, a * 0.72, verde);
-        add(circulo(c, a * 0.36, 10, z + 0.3), a * 0.72, a * 0.88, verde2);
-      } else {
-        const a = Math.max(3.5, h);
-        add(circulo(c, 0.26, 6), 0, a * 0.36, "#7a5b3e");
-        add(circulo(c, a * 0.3, 10, z), a * 0.3, a * 0.5, verde);
-        add(circulo(c, a * 0.38, 10, z + 0.2), a * 0.5, a * 0.78, verde2);
-        add(circulo(c, a * 0.24, 10, z + 0.4), a * 0.78, a, VERDES[(i + 4) % VERDES.length]!);
+        return;
       }
+      // molle: copa alta y redonda; huarango: copa ancha y baja
+      const ancho = tipo === "huarango";
+      const a = Math.max(ancho ? 4 : 3.5, h);
+      const r = a * (ancho ? 0.5 : 0.34) * (0.9 + z * 0.2);
+      const fuste = a * (ancho ? 0.42 : 0.34);
+      const copa = a - fuste * 0.85;
+      add(circulo(c, ancho ? 0.32 : 0.26, 6), 0, fuste + 0.2, "#7a5b3e");
+      COPA.forEach(([kr, k0, k1], piso) => {
+        const base = a - copa + copa * k0, tope = a - copa + copa * k1 * (ancho ? 0.85 : 1);
+        add(circulo(c, r * kr, 12, z + piso * 0.26), base, Math.max(base + 0.1, tope), aclarar(verde, piso * 0.045));
+      });
     });
     return { type: "FeatureCollection", features: F };
   }
@@ -212,6 +283,17 @@ export class Maqueta3D {
     };
   }
 
+  /** El marco del lote elegido: un anillo entre el borde del lote agrandado y el lote */
+  private marco(id: string | null): GeoJSON.FeatureCollection {
+    const l = id ? this.plano.lotes.find((x) => x.id === id) : null;
+    if (!l) return { type: "FeatureCollection", features: [] };
+    const { aXY, aGeo } = this.conv;
+    const anillo = l.poly.map((q) => aXY(q));
+    const afuera = encoger(anillo, -0.55).map(aGeo), adentro = encoger(anillo, 0.3).map(aGeo).reverse();
+    return { type: "FeatureCollection", features: [{ type: "Feature", properties: {},
+      geometry: { type: "Polygon", coordinates: [[...afuera, afuera[0]!], [...adentro, adentro[0]!]] } }] };
+  }
+
   actualizarEstados(): void {
     (this.mapa.getSource("m3-lotes") as GeoJSONSource).setData(this.lotes());
     if (this.elegido) this.mapa.setFeatureState({ source: "m3-lotes", id: this.elegido }, { elegido: true });
@@ -221,40 +303,148 @@ export class Maqueta3D {
     if (this.elegido) this.mapa.setFeatureState({ source: "m3-lotes", id: this.elegido }, { elegido: false });
     this.elegido = id;
     if (id) this.mapa.setFeatureState({ source: "m3-lotes", id }, { elegido: true });
+    (this.mapa.getSource("m3-elegido") as GeoJSONSource | undefined)?.setData(this.marco(id));
   }
 
   activar(elegido: string | null): void {
     this.activa = true;
-    for (const c of CAPAS_2D) if (this.mapa.getLayer(c)) this.mapa.setLayoutProperty(c, "visibility", "none");
-    for (const c of CAPAS_3D) if (this.mapa.getLayer(c)) this.mapa.setLayoutProperty(c, "visibility", "visible");
-    if (relieve) this.mapa.setTerrain({ source: "relieve", exaggeration: 1 });
-    this.mapa.setSky({
-      "sky-color": "#b9d6ea", "horizon-color": "#f3eee6", "fog-color": "#eee8de", "sky-horizon-blend": 0.55,
-      "horizon-fog-blend": 0.45, "fog-ground-blend": 0.82, "atmosphere-blend": 0,
+    const m = this.mapa;
+    for (const c of CAPAS_2D) if (m.getLayer(c)) m.setLayoutProperty(c, "visibility", "none");
+    for (const c of CAPAS_3D) if (m.getLayer(c)) m.setLayoutProperty(c, "visibility", "visible");
+    if (relieve) m.setTerrain({ source: "relieve", exaggeration: EXAGERACION });
+    m.setSky({
+      // niebla clara en lo lejano: esconde el borde del relieve (más allá de ~12 km no hay datos)
+      "sky-color": "#a9cbe4", "horizon-color": "#f2eee8", "fog-color": "#f2eee8", "sky-horizon-blend": 0.7,
+      "horizon-fog-blend": 0.85, "fog-ground-blend": 0.45, "atmosphere-blend": 0,
     });
-    this.mapa.setLight({ anchor: "viewport", color: "#ffffff", intensity: 0.38, position: [1.3, 200, 38] });
+    m.setLight({ anchor: "viewport", color: "#ffffff", intensity: 0.36, position: [1.3, 200, 38] });
+    // terreno claro y fondo aéreo aclarado
+    const p = pintura(m);
+    if (m.getLayer("fondo")) { this.antes.fondo = p.leer("fondo", "background-color"); p.poner("fondo", "background-color", TERRENO_3D); }
+    for (const capa of m.getStyle().layers) {
+      if (capa.type !== "raster" || !capa.id.startsWith("suelo")) continue;
+      this.antes.suelo.set(capa.id, [p.leer(capa.id, "raster-opacity"), p.leer(capa.id, "raster-saturation"), p.leer(capa.id, "raster-brightness-min")]);
+      p.poner(capa.id, "raster-opacity", SUELO_3D.opacidad);
+      p.poner(capa.id, "raster-saturation", SUELO_3D.saturacion);
+      p.poner(capa.id, "raster-brightness-min", SUELO_3D.brilloMin);
+    }
+    const mz = m.getLayer("nombres-mz");
+    if (mz) { this.antes.mz = [mz.minzoom ?? 0, mz.maxzoom ?? 24]; m.setLayerZoomRange("nombres-mz", ZOOM_MZ_3D, this.antes.mz[1]); }
     this.marcar(elegido);
+    // los créditos del relieve son largos: quedan en el botón (i) de MapLibre, plegados como tras el primer gesto
+    m.once("idle", () => m.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show"));
   }
 
   desactivar(): void {
     this.activa = false;
-    for (const c of CAPAS_3D) if (this.mapa.getLayer(c)) this.mapa.setLayoutProperty(c, "visibility", "none");
-    for (const c of CAPAS_2D) if (this.mapa.getLayer(c)) this.mapa.setLayoutProperty(c, "visibility", "visible");
-    if (relieve) this.mapa.setTerrain(null);
+    const m = this.mapa;
+    for (const c of CAPAS_3D) if (m.getLayer(c)) m.setLayoutProperty(c, "visibility", "none");
+    for (const c of CAPAS_2D) if (m.getLayer(c)) m.setLayoutProperty(c, "visibility", "visible");
+    if (relieve) m.setTerrain(null);
+    const p = pintura(m);
+    if (this.antes.fondo !== undefined && m.getLayer("fondo")) p.poner("fondo", "background-color", this.antes.fondo);
+    for (const [id, [o, s, b]] of this.antes.suelo) {
+      if (!m.getLayer(id)) continue;
+      p.poner(id, "raster-opacity", o); p.poner(id, "raster-saturation", s); p.poner(id, "raster-brightness-min", b);
+    }
+    this.antes.suelo.clear();
+    if (this.antes.mz) m.setLayerZoomRange("nombres-mz", ...this.antes.mz);
   }
 
   get encendida(): boolean { return this.activa; }
 
-  /** El vuelo de entrada: de la cámara "lejos" a la "general" del plano */
-  vuelo(padding: PaddingOptions, celular: boolean): Promise<void> {
-    const { lejos, general } = this.plano.camaras;
-    this.mapa.jumpTo({ center: lejos.centro, zoom: lejos.zoom, pitch: lejos.pitch, bearing: lejos.rumbo, padding });
+  /**
+   * La vista general en 3D: el proyecto entero encuadrado en lo que dejan libre los paneles, con la inclinación de
+   * la cámara "general" del plano. En pantallas verticales el eje largo va hacia el fondo (así el proyecto llena el
+   * celular). Se calcula probando cámaras sin dibujar (jumpTo y vuelta atrás en el mismo instante).
+   */
+  camaraGeneral(padding: Margen, otra: { pitch?: number; giro?: number; cielo?: number } = {}): JumpToOptions & { center: Punto; zoom: number; bearing: number } {
+    const m = this.mapa;
+    const g = this.plano.camaras.general;
+    const cont = m.getContainer();
+    const W = cont.clientWidth, H = cont.clientHeight;
+    const alto0 = H - padding.bottom - padding.top, ancho0 = W - padding.left - padding.right;
+    const vertical = alto0 > ancho0 * 1.1;
+    // en el celular: eje largo hacia el fondo, sin sesgo (lo angosto del proyecto llena el ancho) y menos inclinación
+    // (`otra` cambia la inclinación, el giro o el cielo: la usan los renders de demo/marca/renders.mjs)
+    const bearing = (vertical ? g.rumbo - 90 : g.rumbo - 12) + (otra.giro ?? 0);
+    const pitch = otra.pitch ?? (vertical ? PITCH_CELULAR : Math.max(g.pitch, PITCH_GENERAL));
+    const cielo = otra.cielo ?? (vertical ? CIELO / 3 : CIELO);
+    const libre = { x0: padding.left, x1: W - padding.right, y0: padding.top + Math.round(alto0 * cielo), y1: H - padding.bottom };
+    const lw = Math.max(80, libre.x1 - libre.x0), lh = Math.max(80, libre.y1 - libre.y0);
+    const margen = MARGEN * Math.min(lw, lh);
+    const puntos: Punto[] = [...this.plano.limite, ...(this.plano.portico ? [this.plano.portico.c] : [])];
+    const antes: JumpToOptions = { center: m.getCenter(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding() };
+    const cajaPx = () => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const q of puntos) { const s = m.project(q); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); }
+      return { x0, x1, y0, y1 };
+    };
+    let centro: Punto = g.centro;
+    let zoom = g.zoom;
+    try {
+      for (let ronda = 0; ronda < 3; ronda++) {
+        let lo = 12, hi = 19.5;
+        for (let i = 0; i < 16; i++) {
+          const z = (lo + hi) / 2;
+          m.jumpTo({ center: centro, zoom: z, pitch, bearing, padding });
+          const c = cajaPx();
+          const cabe = c.x1 - c.x0 <= lw - 2 * margen && c.y1 - c.y0 <= lh - 2 * margen;
+          if (cabe) lo = z; else hi = z;
+        }
+        zoom = lo;
+        m.jumpTo({ center: centro, zoom, pitch, bearing, padding });
+        const c = cajaPx();
+        const dx = (c.x0 + c.x1) / 2 - (libre.x0 + libre.x1) / 2, dy = (c.y0 + c.y1) / 2 - (libre.y0 + libre.y1) / 2;
+        centro = correr(m, centro, dx, dy);
+      }
+    } finally {
+      m.jumpTo(antes);
+    }
+    return { center: centro, zoom, pitch, bearing, padding };
+  }
+
+  /**
+   * La cámara (sin padding) que deja `punto` en el píxel `objetivo`. La usa mapa.ts para el lote elegido en el
+   * celular: con el relieve, un padding muy grande deja sin dibujar el centro de la vista.
+   */
+  centrar(punto: Punto, objetivo: [number, number], camara: { zoom: number; pitch: number; bearing: number }): JumpToOptions {
+    const m = this.mapa;
+    const cero = { top: 0, bottom: 0, left: 0, right: 0 };
+    const antes: JumpToOptions = { center: m.getCenter(), zoom: m.getZoom(), pitch: m.getPitch(), bearing: m.getBearing(), padding: m.getPadding() };
+    let centro = punto;
+    try {
+      for (let i = 0; i < 4; i++) {
+        m.jumpTo({ center: centro, ...camara, padding: cero });
+        const p = m.project(punto);
+        if (Math.hypot(p.x - objetivo[0], p.y - objetivo[1]) < 1) break;
+        centro = correr(m, centro, p.x - objetivo[0], p.y - objetivo[1]);
+      }
+    } finally {
+      m.jumpTo(antes);
+    }
+    return { center: centro, ...camara, padding: cero };
+  }
+
+  /** La partida del vuelo: alto, casi al horizonte (se ven los cerros) y girada respecto de la llegada */
+  camaraLejos(destino: ReturnType<Maqueta3D["camaraGeneral"]>): JumpToOptions {
+    const { lejos } = this.plano.camaras;
+    return { center: lejos.centro, zoom: Math.min(lejos.zoom, destino.zoom - VUELO.alejar), pitch: Math.max(lejos.pitch, VUELO.pitch),
+             bearing: destino.bearing + VUELO.giro, padding: destino.padding };
+  }
+
+  /** El vuelo de entrada: de la cámara "lejos" del plano (cerros al fondo) al proyecto encuadrado */
+  vuelo(padding: Margen): Promise<void> {
+    const destino = this.camaraGeneral(padding);
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (quieto) { this.mapa.jumpTo(destino); return Promise.resolve(); }
+    this.mapa.jumpTo(this.camaraLejos(destino));
+    document.documentElement.classList.add("volando");
     return new Promise((ok) => {
-      const fin = () => { clearTimeout(reloj); ok(); };
-      const reloj = setTimeout(() => { this.mapa.off("moveend", fin); ok(); }, 9000);
+      const fin = () => { clearTimeout(reloj); document.documentElement.classList.remove("volando"); ok(); };
+      const reloj = setTimeout(() => { this.mapa.off("moveend", fin); fin(); }, 11000);
       requestAnimationFrame(() => {
-        this.mapa.flyTo({ center: general.centro, zoom: general.zoom - (celular ? 0.85 : 0), pitch: general.pitch, bearing: general.rumbo,
-                          padding, duration: 6000, curve: 1.15, essential: true });
+        this.mapa.easeTo({ ...destino, duration: VUELO.ms, easing: suavizar, essential: true });
         this.mapa.once("moveend", fin);
       });
     });

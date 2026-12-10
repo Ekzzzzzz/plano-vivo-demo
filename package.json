@@ -18,6 +18,7 @@
     "build": "npm run build -w web && npm run build -w admin",
     "demo": "node demo/servidor/iniciar.mjs",
     "demo:medir": "node demo/medir-actualizacion.mjs",
+    "demo:capturas": "node demo/capturas.mjs",
     "test": "npm run build && node --test \"pruebas/*.test.mjs\" && npm run prueba --workspaces --if-present"
   }
 }

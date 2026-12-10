@@ -203,6 +203,14 @@ input[type="range"]:disabled { opacity: 0.4; }
 .lugar-tarjeta img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; background: #e5ddd0; }
 .lugar-tarjeta b { padding: 4px 4px 0; font-size: 0.98rem; }
 .lugar-tarjeta small { padding: 0 4px; color: var(--marca-tinta-suave); font-size: 0.82rem; line-height: 1.4; white-space: normal; }
+.lugar-tarjeta i { padding: 2px 4px 0; color: var(--marca-tinta-suave); font-size: 0.7rem; font-style: normal; opacity: 0.85; white-space: normal; }
+/* etiquetas que chocan con otra más cercana: solo el punto (al señalarlas, el recuadro completo) */
+.lugar-chico .lugar-nombre { font-size: 0; gap: 0; padding: 4px; }
+.lugar-chico .lugar-pie { opacity: 0.8; }
+.maplibregl-marker:has(.lugar-tarjeta) { z-index: 5; }
+/* durante el vuelo de entrada las etiquetas esperan a que la cámara llegue */
+/* (visibility y no opacity: MapLibre pone la opacidad de cada marcador en línea) */
+.volando .lugar { visibility: hidden; }
 
 /* --- Agendar visita --- */
 .visita {

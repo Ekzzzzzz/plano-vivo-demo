@@ -1,6 +1,7 @@
 // Subir fotos del proyecto, de un lote o de un lugar (achicadas a WebP en el navegador) y quitarlas.
 import type { Contexto } from '../contexto.ts';
 import type { Destino, Medio } from '../datos/tipos.ts';
+import { paginar } from '../paginacion.ts';
 import { aviso, h } from '../dom.ts';
 import { achicarAWebp, nombreArchivo, type ImagenLista } from '../imagenes.ts';
 
@@ -54,11 +55,12 @@ export function vistaImagenes(ctx: Contexto): HTMLElement {
     }
   });
 
+  const paginas = paginar(galeria, tarjeta, 'Todavía no subiste imágenes. La web usa las fotos de fábrica.');
+
   async function pintarGaleria() {
     try {
       const medios = await ctx.datos.medios(ctx.proyecto.proyecto);
-      galeria.replaceChildren(...medios.map(m => tarjeta(m)));
-      if (!medios.length) galeria.append(h('li', { class: 'vacio' }, 'Todavía no subiste imágenes. La web usa las fotos de fábrica.'));
+      paginas.mostrar(medios);
     } catch (error) {
       ctx.fallar(error, mensajes);
     }
@@ -138,6 +140,6 @@ export function vistaImagenes(ctx: Contexto): HTMLElement {
     ),
     formulario,
     h('h3', {}, 'Subidas'),
-    galeria,
+    galeria, paginas.controles,
   );
 }

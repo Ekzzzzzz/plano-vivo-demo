@@ -72,6 +72,7 @@ export function vistaImportar(ctx: Contexto): HTMLElement {
     aviso(zonaArchivo, 'info', `Revisando ${archivo.name}…`);
     try {
       const bytes = new Uint8Array(await archivo.arrayBuffer());
+      await ctx.recargarLotes();
       const catalogo = new Set(ctx.lotes.map(l => l.codigo));
       const { datos, diagnosticos } = await validarArchivo(archivo.name, bytes, ctx.proyecto.proyecto, catalogo);
       const errores = diagnosticos.filter(d => d.nivel === 'error');

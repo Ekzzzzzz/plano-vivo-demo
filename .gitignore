@@ -19,6 +19,9 @@ dist/
 *.xls
 !**/ejemplos/**/*.xlsx
 
+# Python
+__pycache__/
+
 # Sistema y editor
 .DS_Store
 *.swp

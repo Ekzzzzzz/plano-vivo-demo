@@ -15,9 +15,9 @@ ZMIN, ZMAX = 10, 12
 # z10 y z11 cubren más (sus teselas son más grandes y se dibujan enteras): el fondo lejano sigue teniendo cerros.
 RADIO_KM = {12: 7.0, 11: 7.0, 10: 12.0}
 REDONDEO = {12: 1, 11: 2, 10: 3}
-CARGO = ("Elevación: producido con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH "
-         "2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados. "
-         "Modificado para esta demo (plataforma aplanada).")
+# Aviso literal del Art. 6 (b) de la licencia del Copernicus WorldDEM-30 (datos modificados: plataforma aplanada)
+CARGO = ("produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH "
+         "2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved")
 
 clon, clat = LUGAR["centro"]
 

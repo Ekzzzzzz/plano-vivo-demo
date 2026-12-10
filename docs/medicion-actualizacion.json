@@ -1,0 +1,95 @@
+{
+  "fecha": "2026-12-10T03:24:48.264Z",
+  "meta_s": 15,
+  "cumple": true,
+  "como": "Demo local (Postgres 17 + funciones del borde + emulador de Supabase). Cambio con la clase de datos del panel; mapa público en Chrome sin pantalla (390 px, 2×), con lo vigente leído de la API (no del respaldo) y la ficha del lote abierta; consulta /api/mapa cada 5 s con If-None-Match. Se da por visto cuando el dato está aplicado y la ficha muestra el estado o el precio nuevo. Espera al azar de 0–5 s antes de cada cambio. En el Excel, el reloj empieza al confirmar la importación (generar, validar y previsualizar el archivo queda fuera).",
+  "ms": {
+    "estado": [
+      2964,
+      2828,
+      3483,
+      2362,
+      715,
+      1990,
+      5099,
+      1156
+    ],
+    "precio": [
+      4768,
+      2951,
+      2865,
+      1029,
+      4032,
+      1278,
+      3191,
+      2346
+    ],
+    "excel": [
+      1513,
+      4325
+    ]
+  },
+  "ms_desde_confirmado": {
+    "estado": [
+      2954,
+      2820,
+      3467,
+      2356,
+      704,
+      1979,
+      5091,
+      1150
+    ],
+    "precio": [
+      4760,
+      2944,
+      2860,
+      1025,
+      4018,
+      1272,
+      3187,
+      2339
+    ],
+    "excel": [
+      1502,
+      4302
+    ]
+  },
+  "resumen_ms": {
+    "estado": {
+      "n": 8,
+      "min": 715,
+      "mediana": 2362,
+      "p95": 5099,
+      "max": 5099
+    },
+    "precio": {
+      "n": 8,
+      "min": 1029,
+      "mediana": 2865,
+      "p95": 4768,
+      "max": 4768
+    },
+    "excel": {
+      "n": 2,
+      "min": 1513,
+      "mediana": 1513,
+      "p95": 4325,
+      "max": 4325
+    },
+    "todas": {
+      "n": 18,
+      "min": 715,
+      "mediana": 2828,
+      "p95": 5099,
+      "max": 5099
+    }
+  },
+  "resumen_ms_desde_confirmado": {
+    "n": 18,
+    "min": 704,
+    "mediana": 2820,
+    "p95": 5091,
+    "max": 5091
+  }
+}

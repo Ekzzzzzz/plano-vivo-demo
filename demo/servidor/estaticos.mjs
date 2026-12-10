@@ -19,6 +19,27 @@ function cacheDe(ruta) {
   return 'public, max-age=0, must-revalidate';
 }
 
+/** El build y la demo aplican el mismo bloque de Pages al panel. */
+export async function servidorPanel(directorio) {
+  const archivo = join(directorio, '_headers');
+  const contenido = await readFile(archivo, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return readFile(new URL('../../admin/_headers', import.meta.url), 'utf8');
+  });
+  const [ruta, ...lineas] = contenido.trim().split(/\r?\n/);
+  if (ruta !== '/admin/*') throw new Error('Falta la regla de cabeceras del panel');
+  const extra = Object.fromEntries(lineas.map(linea => {
+    const i = linea.indexOf(':');
+    return [linea.slice(0, i).trim().toLowerCase(), linea.slice(i + 1).trim()];
+  }));
+  const servir = servidorEstatico(join(directorio, 'admin'), { prefijo: '/admin/', spa: true, extra });
+  return async request => {
+    const respuesta = await servir(request) ?? new Response('No encontrado', { status: 404 });
+    for (const [nombre, valor] of Object.entries(extra)) respuesta.headers.set(nombre, valor);
+    return respuesta;
+  };
+}
+
 /**
  * Sirve `raiz` bajo `prefijo`. Una carpeta sirve su index.html; con `spa`, lo que no existe sirve el
  * index.html de la raíz (el panel es una sola página). Devuelve null si el archivo no existe.

@@ -20,7 +20,7 @@
     "12": 7.0
   },
   "nota": "Rutas relativas al sitio (anteponer location.origin para MapLibre). bounds = la cobertura de z12; todas las teselas que tocan bounds existen en cada zoom. Las de z10 y z11 cubren más (cobertura_km y teselas enteras), así que el fondo lejano también tiene cerros. Más allá de ~30 km no hay relieve: conviene limitar la cámara (maxBounds) o usar niebla.",
-  "atribucion": "Elevación: producido con Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados. Modificado para esta demo (plataforma aplanada).",
+  "atribucion": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
   "teselas": 10,
   "peso_bytes": 316068
 }

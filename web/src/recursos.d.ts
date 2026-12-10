@@ -6,6 +6,8 @@ declare module "virtual:recursos" {
   export const suelo:
     | { tipo: "teselas"; tiles: string[]; tileSize: number; minzoom: number; maxzoom: number; bounds: number[] | null; atribucion: string }
     | { tipo: "imagen"; url: string; coordenadas: [[number, number], [number, number], [number, number], [number, number]]; atribucion: string }
+    | ({ tipo: "pintado"; tileSize: number; maxzoom: number; bounds: number[]; fondo: string | null; atribucion: string }
+       & import("./suelo").ConfigSuelo)
     | null;
   /** Relieve (raster-dem) para la Maqueta 3D, o null */
   export const relieve: {
