@@ -1,11 +1,12 @@
 // Pintura aérea en coordenadas del terreno. El horno de WebP y el worker ejecutan este mismo
 // código; cada tesela recorre solamente las cajas que intersectan su ventana.
-import { follaje, recta, techos, type Campo, type Valle, type XY } from "./valle.ts";
+import { azoteas, follaje, recta, techos, type Campo, type Valle, type XY } from "./valle.ts";
+import { SOMBRA_POR_METRO } from "./sol.ts";
 
 export interface Ventana { oeste: number; norte: number; dx: number; dy: number; w: number; h: number }
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as RGB;
-const copas = follaje.map(rgb), calamina = techos.map(rgb);
+const copas = follaje.map(rgb), calamina = techos.map(rgb), azotea = azoteas.map(rgb);
 const cultivos: RGB[] = [[121, 135, 71], [157, 146, 92], [92, 116, 65], [167, 135, 94], [142, 155, 90], [138, 131, 83], [108, 130, 76]];
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ruido = new Float32Array(16384);
@@ -95,6 +96,69 @@ export function pintarValle(bytes: Uint8ClampedArray, v: Ventana, valle: Valle) 
     });
   }
   for (const c of valle.campos) campo(c);
+
+  // Barrios vecinos. Primero las pistas (el rectángulo de cada manzana crecido media calle:
+  // las de manzanas vecinas se tocan), luego veredas, patios, parques y bermas.
+  const pista: RGB = [108, 107, 103], vereda: RGB = [207, 202, 190], patio: RGB = [182, 168, 145];
+  const pasto: RGB = [118, 146, 80], losa: RGB = [86, 128, 138], playa: RGB = [146, 144, 138];
+  for (const m of valle.manzanas)
+    poligono(m.calle, (i, x, y, a) => mezcla(i, pista, 1 + 0.06 * veta(x / 2.2, y / 2.2) + 0.05 * veta(x / 23, y / 23), a));
+  for (const [, , calzada] of valle.bermas)
+    poligono(calzada, (i, x, y, a) => mezcla(i, pista, 1 + 0.06 * veta(x / 2.2, y / 2.2) + 0.05 * veta(x / 23, y / 23), a));
+  for (const m of valle.manzanas) {
+    poligono(m.puntos, (i, x, y, a) => mezcla(i, vereda, 1 + 0.05 * veta(x / 1.3, y / 1.3), a));
+    const suelo = m.tipo === "parque" ? pasto : m.tipo === "mercado" ? playa : patio;
+    poligono(m.interior, (i, x, y, a) => mezcla(i, suelo, 1 + 0.1 * veta(x / 3.1, y / 3.1) + 0.07 * veta(x / 0.6, y / 0.6), a));
+    if (m.losa) poligono(m.losa, (i, x, y, a) => mezcla(i, losa, 1 + 0.04 * veta(x / 2, y / 2), a));
+    if (m.laguna) {
+      const [lx, ly] = m.laguna.reduce(([x, y], q) => [x + q[0] / m.laguna!.length, y + q[1] / m.laguna!.length], [0, 0]);
+      const escala = (f: number) => m.laguna!.map(([x, y]): XY => [lx + (x - lx) * f, ly + (y - ly) * f]);
+      poligono(escala(1.12), (i, x, y, a) => mezcla(i, [168, 156, 128], 1 + 0.08 * veta(x / 0.8, y / 0.8), a));
+      poligono(m.laguna, (i, _x, _y, a) => mezcla(i, [76, 104, 96], 1, a));
+      poligono(escala(0.9), (i, x, y, a) => mezcla(i, [82, 132, 140], 1 + 0.07 * veta(x / 9, y / 5) + 0.02 * veta(x / 2, y / 0.6), a));
+    }
+  }
+  for (const [borde, verde] of valle.bermas) {
+    poligono(borde, (i, x, y, a) => mezcla(i, vereda, 1 + 0.05 * veta(x / 1.3, y / 1.3), a));
+    poligono(verde, (i, x, y, a) => mezcla(i, pasto, 1 + 0.12 * veta(x / 2.5, y / 2.5) + 0.06 * veta(x / 0.5, y / 0.5), a));
+  }
+  // Sombras de las casas con el sol compartido (todas antes que los techos: caen solo al piso).
+  // La sombra de una caja es la envolvente de su planta y de su planta corrida.
+  const [sx, sy] = SOMBRA_POR_METRO;
+  const envolvente = (pts: XY[]) => {
+    const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const giro = (o: XY, a: XY, b: XY) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const abajo: XY[] = [], arriba: XY[] = [];
+    for (const q of p) { while (abajo.length > 1 && giro(abajo.at(-2)!, abajo.at(-1)!, q) <= 0) abajo.pop(); abajo.push(q); }
+    for (const q of p.reverse()) { while (arriba.length > 1 && giro(arriba.at(-2)!, arriba.at(-1)!, q) <= 0) arriba.pop(); arriba.push(q); }
+    return abajo.slice(0, -1).concat(arriba.slice(0, -1));
+  };
+  for (const k of valle.casas) {
+    const ext = k.alto * 1.4 + Math.max(k.largo, k.ancho);
+    if (k.c[0] + ext < oeste || k.c[0] - ext > este || k.c[1] + ext < sur || k.c[1] - ext > norte) continue;
+    const planta = recta(k.c, k.largo, k.ancho, k.angulo);
+    poligono(envolvente([...planta, ...planta.map(([x, y]): XY => [x + sx * k.alto, y + sy * k.alto])]),
+      (i, _x, _y, a) => mezcla(i, [70, 67, 60], 1, 0.52 * a));
+  }
+  for (const k of valle.casas) {
+    const ext = Math.max(k.largo, k.ancho);
+    if (k.c[0] + ext < oeste || k.c[0] - ext > este || k.c[1] + ext < sur || k.c[1] - ext > norte) continue;
+    const color = azotea[k.tono], cs = Math.cos(k.angulo), sn = Math.sin(k.angulo);
+    poligono(recta(k.c, k.largo, k.ancho, k.angulo), (i, x, y, a) => mezcla(i, color, 1.1 + 0.03 * veta(x / 0.7, y / 0.7), a));
+    poligono(recta(k.c, k.largo - 0.5, k.ancho - 0.5, k.angulo), (i, x, y, a) =>
+      mezcla(i, color, 0.97 + 0.05 * veta(x / 1.7 + k.tono, y / 1.7) + 0.04 * veta(x / 0.4, y / 0.4), a));
+    if (k.tanque && px < 1.6) {
+      const u = k.largo / 2 - 1.3, t = k.ancho / 2 - 1.6;
+      const tc: XY = [k.c[0] + u * cs - t * sn, k.c[1] + u * sn + t * cs];
+      caja(tc[0] - 1.6, tc[1] - 1.6, tc[0] + 1.6, tc[1] + 1.6, (i, x, y) => {
+        const d = Math.hypot(x - tc[0], y - tc[1]);
+        const sombra = Math.hypot(x - tc[0] - sx * 1.2, y - tc[1] - sy * 1.2);
+        if (sombra < 0.75 && d >= 0.72) mezcla(i, [60, 58, 54], 1, 0.5);
+        const a = clamp((0.72 - d) / px + 0.5);
+        if (a) mezcla(i, [44, 46, 49], 1 + 0.4 * clamp((tc[1] - y + tc[0] - x) * 0.6), a);
+      });
+    }
+  }
 
   const tierra: RGB = [188, 160, 125], grava: RGB = [198, 177, 148], rodada: RGB = [153, 132, 103];
   const asfalto: RGB = [91, 89, 82], pintura: RGB = [216, 186, 117], cal: RGB = [202, 196, 172];

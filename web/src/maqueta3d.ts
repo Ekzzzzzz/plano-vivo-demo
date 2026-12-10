@@ -5,7 +5,7 @@
 // pórtico se arman aquí a partir de puntos del plano.
 import { t } from "./textos/catalogo";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapaGL } from "maplibre-gl";
-import { crearValle, follaje, recta, techos } from "../../demo/generar/valle";
+import { azoteas, crearValle, follaje, recta, techos } from "../../demo/generar/valle";
 import { relieve, suelo } from "virtual:recursos";
 import { COLOR, ESTADO } from "./colores";
 import { dentro, metros } from "./geo";
@@ -192,12 +192,18 @@ export class Maqueta3D {
         }
         add(recta(c, largo + 1, 0.6, angulo), alto + 0.38, alto + 0.62, "#c4b8a4");
       }
+      // Las casas de los barrios vecinos, con su altura (1 a 3 pisos). Las lejanas quedan pintadas en el
+      // fondo: en la vista general apenas se distinguen y así la escena sigue fluida en un celular.
+      for (const k of valle.casas) {
+        if (Math.hypot(...k.c) > 950) continue;
+        add(recta(k.c, k.largo, k.ancho, k.angulo), 0, k.alto, azoteas[k.tono]!);
+      }
       for (const c of valle.postes) {
         add(circulo(c, 0.28, 6), 0, 7, "#9a886e");
         add(recta(c, 2.4, 0.36, 0.53), 6.5, 6.85, "#897960");
       }
       valle.arboles.forEach(({ c, radio, alto, tono }, i) => {
-        if (radio < 1.5 || Math.hypot(...c) > 2300) return;
+        if (radio < 1.5 || Math.hypot(...c) > 1100) return;
         const z = azar(i), color = follaje[tono]!;
         add(circulo(c, 0.28, 5), 0, alto * 0.57, "#79644a");
         add(circulo(c, radio, 6, z * 6, radio * 0.79), alto * 0.41, alto * 0.78, color);

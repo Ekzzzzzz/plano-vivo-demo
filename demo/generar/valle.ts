@@ -9,6 +9,11 @@ export interface Arbol { c: XY; radio: number; alto: number; tono: number }
 export interface Galpon { c: XY; angulo: number; largo: number; ancho: number; alto: number; tono: number }
 export const follaje = ["#5e6942", "#696f47", "#5c704b", "#73774b", "#6f7950"];
 export const techos = ["#ad8267", "#a9aa9d", "#c3b798", "#998e80"];
+/** Azoteas de los barrios vecinos: concreto, ladrillo, teja, pintadas de blanco o de color */
+export const azoteas = ["#b9b4aa", "#a7a39b", "#c9c3b6", "#b0705a", "#c48a6b", "#dcd6c9", "#9fb2b6", "#c6a97f"];
+export interface Manzana { puntos: XY[]; interior: XY[]; calle: XY[]; tipo: "casas" | "parque" | "colegio" | "mercado"; losa?: XY[]; laguna?: XY[] }
+export interface Casa { c: XY; angulo: number; largo: number; ancho: number; alto: number; tono: number; tanque: boolean }
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export function recta(c: XY, largo: number, ancho: number, angulo: number): XY[] {
   const cos = Math.cos(angulo), sen = Math.sin(angulo);
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) =>
@@ -105,37 +110,93 @@ export function crearValle(origen: OrigenValle) {
   const toma = 247;
   const estanque = recta(punto(toma, linde(toma, 0) - 27), 54, 33, Math.PI / 2 - r - 0.12);
   caminos.push({ tipo: "canal", eje: [punto(toma, linde(toma, 0)), punto(toma, linde(toma, 0) - 27)] });
-  // Dos cauces estacionales en la pampa, cada uno con matas ralas en sus márgenes.
-  for (const s0 of [-620, 530]) {
-    const cauce = (d: number) => s0 + 0.22 * d + 19 * Math.sin(d / 65) + 7 * Math.sin(d / 21);
-    const eje: XY[] = [];
-    for (let d = -180; d <= 1600; d += 8) eje.push(punto(cauce(d), d));
-    caminos.unshift({ tipo: "cauce", eje });
-    for (let d = -165; d < 1500; d += 3 + azar() * 8) {
-      const c = punto(cauce(d) + 4 + (azar() - 0.5) * 15, d);
-      plantar(c, 0.6 + azar() * 1.1, 0.8 + azar() * 0.8);
+  // Barrios vecinos: el proyecto queda en el borde de una ciudad que crece. Manzanas alineadas con el
+  // proyecto, de lotes de 8 m de frente con casas de 1 a 3 pisos (azoteas variadas y su tanque de agua),
+  // calles de 12 m y avenidas de 30 m con berma arbolada; cada tanto un parque, y además un colegio y un
+  // mercado. Hacia afuera la ciudad se ralea: más lotes vacíos y manzanas que todavía no existen.
+  const eje = Math.PI / 2 - r;
+  const zonas = [[-1700, -560, -480, 860], [-600, -430, 60, 860], [420, 1700, -480, 860], [-600, 420, 320, 860]];
+  const filas: number[][] = [], columnas: number[][] = [];
+  for (let d = -478, k = 0; d < 860; k++) { const g = k % 4 === 3 ? 30 : 12; filas.push([d, d + 46, g]); d += 46 + g; }
+  for (let s = -1676, k = 0; s < 1700; k++) { const g = k % 5 === 4 ? 30 : 12; columnas.push([s, s + 96, g]); s += 96 + g; }
+  const dentro = (sa: number, sb: number, da: number, db: number) =>
+    zonas.some(([s0, s1, d0, d1]) => sa >= s0 && sb <= s1 && da >= d0 && db <= d1) &&
+    [sa, (sa + sb) / 2, sb].every(s => da > borde(s) + 24);
+  const rect = (sa: number, sb: number, da: number, db: number): XY[] =>
+    recta(punto((sa + sb) / 2, (da + db) / 2), sb - sa, db - da, eje);
+  const elegidas = new Map<string, { sa: number; sb: number; da: number; db: number; i: number; j: number; ralo: number }>();
+  columnas.forEach(([sa, sb], i) => filas.forEach(([da, db], j) => {
+    if (!dentro(sa, sb, da, db)) return;
+    const ralo = clamp01((Math.hypot((sa + sb) / 2, (da + db) / 2) - 1100) / 650);
+    if (azar() < ralo * 0.8) return;
+    elegidas.set(`${i},${j}`, { sa, sb, da, db, i, j, ralo });
+  }));
+  const cercana = (s: number, d: number) => [...elegidas.values()].reduce((a, b) =>
+    Math.hypot((b.sa + b.sb) / 2 - s, (b.da + b.db) / 2 - d) < Math.hypot((a.sa + a.sb) / 2 - s, (a.da + a.db) / 2 - d) ? b : a);
+  const colegio = cercana(-860, 160), mercado = cercana(700, -150), plazuela = cercana(-80, 560);
+  const manzanas: Manzana[] = [], casas: Casa[] = [], bermas: XY[][][] = [];
+  for (const m of elegidas.values()) {
+    const { sa, sb, da, db, i, j, ralo } = m;
+    const tipo = m === colegio ? "colegio" : m === mercado ? "mercado" : m === plazuela || azar() < 0.07 ? "parque" : "casas";
+    const manzana: Manzana = { puntos: rect(sa, sb, da, db), interior: rect(sa + 2, sb - 2, da + 2, db - 2), calle: rect(sa - 7, sb + 7, da - 7, db + 7), tipo };
+    manzanas.push(manzana);
+    // Avenida al lado: berma central con árboles, solo si hay manzana enfrente.
+    if (filas[j][2] === 30 && elegidas.has(`${i},${j + 1}`)) {
+      bermas.push([rect(sa - 3, sb + 3, db + 7.5, db + 22.5), rect(sa - 2.6, sb + 2.6, db + 8, db + 22), rect(sa - 7, sb + columnas[i][2], db, db + 30)]);
+      for (let s = sa; s <= sb; s += 10 + azar() * 4) plantar(punto(s, db + 15 + (azar() - 0.5) * 3), 2.4 + azar() * 1.8, 5.5 + azar() * 3);
+    }
+    if (columnas[i][2] === 30 && elegidas.has(`${i + 1},${j}`)) {
+      bermas.push([rect(sb + 7.5, sb + 22.5, da - 3, db + 3), rect(sb + 8, sb + 22, da - 2.6, db + 2.6), rect(sb, sb + 30, da - 7, db + filas[j][2])]);
+      for (let d = da; d <= db; d += 10 + azar() * 4) plantar(punto(sb + 15 + (azar() - 0.5) * 3, d), 2.4 + azar() * 1.8, 5.5 + azar() * 3);
+    }
+    if (m === plazuela) {
+      // La laguna del parque vecino, con su orilla irregular y árboles alrededor.
+      const cs0 = (sa + sb) / 2, cd0 = (da + db) / 2;
+      manzana.laguna = Array.from({ length: 40 }, (_, n) => {
+        const t = n / 40 * 2 * Math.PI, k = 1 + 0.08 * Math.sin(3 * t + 1) + 0.05 * Math.sin(5 * t);
+        return punto(cs0 + Math.cos(t) * 33 * k, cd0 + Math.sin(t) * 13 * k);
+      });
+      for (let n = 0; n < 26; n++) {
+        const t = n / 26 * 2 * Math.PI + azar() * 0.2;
+        plantar(punto(cs0 + Math.cos(t) * (40 + azar() * 4), cd0 + Math.sin(t) * (18 + azar() * 2)), 2.2 + azar() * 2, 5 + azar() * 4);
+      }
+      continue;
+    }
+    if (tipo === "parque") {
+      for (let n = 0; n < 22; n++) plantar(punto(sa + 5 + azar() * (sb - sa - 10), da + 5 + azar() * (db - da - 10)), 2.2 + azar() * 2.6, 5 + azar() * 4);
+      continue;
+    }
+    if (tipo === "colegio") {
+      casas.push({ c: punto((sa + sb) / 2, da + 9), angulo: eje, largo: 76, ancho: 10, alto: 7.4, tono: 5, tanque: false });
+      casas.push({ c: punto(sa + 11, (da + db) / 2 + 6), angulo: eje, largo: 12, ancho: 20, alto: 7.4, tono: 5, tanque: false });
+      manzana.losa = rect((sa + sb) / 2 - 10, (sa + sb) / 2 + 22, da + 19, da + 37);
+      continue;
+    }
+    if (tipo === "mercado") {
+      casas.push({ c: punto((sa + sb) / 2 - 8, (da + db) / 2), angulo: eje, largo: 70, ancho: 36, alto: 6.5, tono: 1, tanque: false });
+      continue;
+    }
+    const vacio = 0.05 + 0.4 * ralo, frente = (sb - sa - 4) / 11;
+    for (const [frenteD, lado] of [[da + 2, 1], [db - 2, -1]] as const) {
+      for (let n = 0; n < 11; n++) {
+        if (azar() < vacio) continue;
+        const retiro = azar() < 0.3 ? 1.2 + azar() * 2 : 0, fondo = Math.min(11 + azar() * 8, 21 - retiro);
+        const pisos = azar() < 0.3 ? 1 : azar() < 0.7 ? 2 : 3;
+        casas.push({
+          c: punto(sa + 2 + (n + 0.5) * frente, frenteD + lado * (retiro + fondo / 2)), angulo: eje,
+          largo: frente - 0.35, ancho: fondo, alto: 2.7 * pisos + 0.5, tono: Math.floor(azar() * azoteas.length), tanque: azar() < 0.6,
+        });
+      }
+      if (azar() < 0.22) for (let s = sa + 6; s < sb - 4; s += 14 + azar() * 6)
+        plantar(punto(s, frenteD - lado * 0.6), 1.6 + azar() * 1.2, 4 + azar() * 2);
     }
   }
-  // Una trocha bordea la plataforma; otra alcanza los fundos desde el lado del cerro.
-  trazar("trocha", -920, 1190, 16, s => 287 + 16 * Math.sin(s / 86) + 0.00016 * (s + 110) ** 2);
-  caminos.push({
-    tipo: "trocha", eje: [punto(cruce, borde(cruce)), punto(-548, -70), punto(-565, 56),
-    punto(-619, 173), punto(-661, 242), punto(-796, 338), punto(-920, 287 + 16 * Math.sin(-920 / 86) + 0.00016 * 810 ** 2)]
-  });
-  caminos.push({
-    tipo: "trocha", eje: [punto(1190, 287 + 16 * Math.sin(1190 / 86) + 0.00016 * 1300 ** 2),
-    punto(1280, 482), punto(1309, 353), punto(1275, 185), punto(1290, 42), punto(1354, -62), punto(1370, borde(1370))]
-  });
   // Huarangos de la acequia vieja en la explanada del ingreso.
   for (let i = 0; i < 19; i++) {
     const t = 0.18 + azar() * 0.77, k = Math.floor(t * 32);
     const c = acceso[k];
     plantar([c[0] + 10 + azar() * 4, c[1] - 12 - azar() * 5], 2.6 + azar() * 2.2, 4.5 + azar() * 2.8);
   }
-  for (let i = 0; i < 110; i++) {
-    const s = -1180 + azar() * 2510, d = 255 + azar() * 650;
-    plantar(punto(s, d), 1.7 + azar() * 3.4, 3.2 + azar() * 4.5);
-  }
-  return { campos, caminos, arboles, galpones, postes, patios, estanque };
+  return { campos, caminos, arboles, galpones, postes, patios, estanque, manzanas, casas, bermas };
 }
 export type Valle = ReturnType<typeof crearValle>;
