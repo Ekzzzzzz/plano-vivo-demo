@@ -26,7 +26,7 @@ test('plano.json tiene exactamente las claves del plan (más `areas`, opcional) 
     'rumbo', 'v', 'veredas'].sort());
   assert.equal(plano.v, 1);
   assert.equal(plano.proyecto, PROYECTO);
-  assert.equal(plano.nombre, 'Ciudad Verdal');
+  assert.equal(plano.nombre, 'Verdal Inmobiliaria');
   assert.ok(esPunto(plano.centro) && Number.isFinite(plano.rumbo));
   const [[o, s], [e, n]] = plano.caja;
   assert.ok(o < e && s < n);

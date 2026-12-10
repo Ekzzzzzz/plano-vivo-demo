@@ -1,7 +1,7 @@
--- Semilla de la demo "Ciudad Verdal" (datos ficticios). Generada por demo/generar/generar.mjs: no editar.
+-- Semilla de la demo "Verdal Inmobiliaria" (datos ficticios). Generada por demo/generar/generar.mjs: no editar.
 -- Se corre como dueño de la base, después de db/esquema.sql. Ver demo/semilla/LEEME.md.
 begin;
-insert into public.proyectos (proyecto, nombre, campos) values ('ciudad-verdal', 'Ciudad Verdal', '{"disponible":["estado","area_m2","precio_contado","planes"],"separado":["estado","area_m2"],"vendido":["estado"]}'::jsonb);
+insert into public.proyectos (proyecto, nombre, campos) values ('ciudad-verdal', 'Verdal Inmobiliaria', '{"disponible":["estado","area_m2","precio_contado","planes"],"separado":["estado","area_m2"],"vendido":["estado"]}'::jsonb);
 insert into public.sectores (proyecto, sector, aprobado) values ('ciudad-verdal', 'S1', true), ('ciudad-verdal', 'S2', true);
 insert into public.lotes (proyecto, sector, manzana, lote, estado, area_m2, precio_contado, planes, nota) values
   ('ciudad-verdal', 'S1', 'A', '1', 'disponible', 205.5, 97800, '[{"meses":12,"inicial":19600,"cuota":6516.67},{"meses":24,"inicial":19600,"cuota":3258.33},{"meses":36,"inicial":19600,"cuota":2172.22},{"meses":48,"inicial":19600,"cuota":1629.17}]'::jsonb, null),

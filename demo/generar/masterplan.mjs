@@ -1,4 +1,4 @@
-// El masterplan ficticio de "Ciudad Verdal", en metros locales y sin geografía.
+// El masterplan ficticio de "Verdal Inmobiliaria", en metros locales y sin geografía.
 //
 // Ejes: `u` a lo largo del proyecto (del pórtico, u = -350, hacia el mirador, u = +350) y `w` a lo ancho
 // (de -240 a +240, a la derecha de quien entra). La conversión a [lng, lat] la hace generar.mjs con el centro

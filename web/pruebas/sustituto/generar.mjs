@@ -113,7 +113,7 @@ for (let u = -330; u <= 330; u += 16) arboles.push([...aGeo(u, -236), 5 + azar()
 for (let k = 0; k < 40; k++) arboles.push([...aGeo(-70 + azar() * 140, 100 + azar() * 70), 4 + azar() * 3, azar() < 0.5 ? "molle" : "palmera"]);
 
 const plano = {
-  v: 1, proyecto: "ciudad-verdal", nombre: "Ciudad Verdal",
+  v: 1, proyecto: "ciudad-verdal", nombre: "Verdal Inmobiliaria",
   centro: CENTRO, rumbo: RUMBO,
   caja: (() => {
     const pts = rect(-LARGO / 2, -ANCHO / 2, LARGO / 2, ANCHO / 2);

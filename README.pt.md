@@ -2,7 +2,7 @@
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh.md) · **Português**
 
-Mapa de lotes em tempo real para empreendimentos imobiliários. Esta **demonstração pública** apresenta a incorporadora **fictícia** “Verdal Inmobiliaria” e seu empreendimento “Ciudad Verdal”. O terreno desenhado, os preços e as pessoas são fictícios.
+Mapa de lotes em tempo real para empreendimentos imobiliários. Esta **demonstração pública** apresenta a incorporadora **fictícia** “Verdal Inmobiliaria”. O terreno desenhado, os preços e as pessoas são fictícios.
 
 | Página inicial | Mapa e ficha | Maquete 3D | Painel de vendas |
 |---|---|---|---|

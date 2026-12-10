@@ -1,6 +1,6 @@
 # Créditos y licencias
 
-Todo el contenido de esta demo es **ficticio**: "Verdal Inmobiliaria" y "Ciudad Verdal" no existen. Los lotes, precios, nombres, correos y lugares son inventados. Solo el relieve es real: el de una zona sin proyectos ni construcciones, para tener cerros reales de fondo. La ciudad, los barrios y todo lo que rodea al proyecto son inventados.
+Todo el contenido de esta demo es **ficticio**: "Verdal Inmobiliaria" no existe. Los lotes, precios, nombres, correos y lugares son inventados. Solo el relieve es real: el de una zona sin proyectos ni construcciones, para tener cerros reales de fondo. La ciudad, los barrios y todo lo que rodea al proyecto son inventados.
 
 | Qué | Dónde | Origen | Licencia |
 |---|---|---|---|

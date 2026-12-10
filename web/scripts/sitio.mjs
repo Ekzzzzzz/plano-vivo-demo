@@ -200,7 +200,7 @@ export function sitio({ raiz }) {
     const es = i18n.find(([id]) => id === "es")[1];
     const traducida = localizarHtml(salida, "es", es, i18n, {
       lotes: plano || mapa ? num(plano?.lotes.length ?? Object.keys(mapa.lotes).length, 0, es.locale) : "",
-      proyecto: plano?.nombre ?? "Ciudad Verdal",
+      proyecto: plano?.nombre ?? "Verdal Inmobiliaria",
     });
     return url ? traducida.replaceAll("%SITIO%", url) : traducida.replace(/ *<(link|meta)[^>]*"%SITIO%\/"[^>]*>\n/g, "").replaceAll("%SITIO%", "");
   }
@@ -312,7 +312,7 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
     load(id) {
       if (id !== "\0virtual:recursos") return null;
       const plano = json("/datos/plano.json");
-      const proyecto = { slug: plano?.proyecto ?? "ciudad-verdal", nombre: plano?.nombre ?? "Ciudad Verdal", financiamiento: plano?.financiamiento ?? null };      return `export const proyecto = ${JSON.stringify(proyecto)};\nexport const suelo = ${JSON.stringify(suelo())};\nexport const relieve = ${JSON.stringify(relieve())};\n`;
+      const proyecto = { slug: plano?.proyecto ?? "ciudad-verdal", nombre: plano?.nombre ?? "Verdal Inmobiliaria", financiamiento: plano?.financiamiento ?? null };      return `export const proyecto = ${JSON.stringify(proyecto)};\nexport const suelo = ${JSON.stringify(suelo())};\nexport const relieve = ${JSON.stringify(relieve())};\n`;
     },
     transformIndexHtml: { order: "pre", handler: html },
     configureServer(server) { if (!pages) server.middlewares.use(middleware); },
@@ -333,7 +333,7 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
           const lotes = portada.match(/data-lotes="(\d*)"/)?.[1];
           let localizada = localizarHtml(portada, id, catalogo, i18n, {
             lotes: lotes ? num(Number(lotes), 0, catalogo.locale) : "",
-            proyecto: plano?.nombre ?? "Ciudad Verdal",
+            proyecto: plano?.nombre ?? "Verdal Inmobiliaria",
           });
           if (url) {
             localizada = localizada.replace(`rel="canonical" href="${url}/"`, `rel="canonical" href="${url}/${prefijo}"`)

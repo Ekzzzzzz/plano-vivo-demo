@@ -2,7 +2,7 @@
 
 [Español](README.md) · **English** · [简体中文](README.zh.md) · [Português](README.pt.md)
 
-A live lot map for real estate developments. This **public demo** features a **fictional** developer, “Verdal Inmobiliaria,” and its development, “Ciudad Verdal.” The land shown on the map, the prices and the people are all fictional.
+A live lot map for real estate developments. This **public demo** features a **fictional** developer, “Verdal Inmobiliaria.” The land shown on the map, the prices and the people are all fictional.
 
 | Home page | Map and lot details | 3D model | Sales dashboard |
 |---|---|---|---|

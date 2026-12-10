@@ -2,7 +2,7 @@
 
 **Español** · [English](README.en.md) · [简体中文](README.zh.md) · [Português](README.pt.md)
 
-Mapa de lotes en vivo para proyectos inmobiliarios. Esta es la **demo pública** con una inmobiliaria **ficticia** ("Verdal Inmobiliaria", proyecto "Ciudad Verdal"): nada de lo que se ve es real, ni el terreno dibujado, ni los precios, ni las personas.
+Mapa de lotes en vivo para proyectos inmobiliarios. Esta es la **demo pública** con una inmobiliaria **ficticia** ("Verdal Inmobiliaria"): nada de lo que se ve es real, ni el terreno dibujado, ni los precios, ni las personas.
 
 | Portada | Mapa y ficha | Maqueta 3D | Panel de ventas |
 |---|---|---|---|

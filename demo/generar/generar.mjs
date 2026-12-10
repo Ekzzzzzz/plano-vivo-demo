@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenera todos los datos ficticios de la demo "Ciudad Verdal" desde el masterplan:
+// Regenera todos los datos ficticios de la demo "Verdal Inmobiliaria" desde el masterplan:
 //
 //   node demo/generar/generar.mjs            (desde la raíz del repo; usa demo/lugar.json si existe)
 //   node demo/generar/generar.mjs --lugar otro-lugar.json
@@ -24,7 +24,7 @@ import { casosDeBorde, filasCatalogo, publicoV2, recorteDxf, sectorSvg } from '.
 import { centroide, proyeccion, redondear } from './geo.mjs';
 
 export const PROYECTO = 'ciudad-verdal';
-export const NOMBRE = 'Ciudad Verdal';
+export const NOMBRE = 'Verdal Inmobiliaria';
 // Fecha fija: así dos corridas dan los mismos bytes. La base pone la suya al publicar.
 const PUBLICADO_EN = '2026-12-09T15:00:00.000Z';
 
@@ -111,7 +111,7 @@ function python(args, opciones = {}) {
 
 function semilla(filas) {
   const lineas = [
-    '-- Semilla de la demo "Ciudad Verdal" (datos ficticios). Generada por demo/generar/generar.mjs: no editar.',
+    '-- Semilla de la demo "Verdal Inmobiliaria" (datos ficticios). Generada por demo/generar/generar.mjs: no editar.',
     '-- Se corre como dueño de la base, después de db/esquema.sql. Ver demo/semilla/LEEME.md.',
     'begin;',
     `insert into public.proyectos (proyecto, nombre, campos) values (${sql(PROYECTO)}, ${sql(NOMBRE)}, ${sql(JSON.stringify(CAMPOS))}::jsonb);`,

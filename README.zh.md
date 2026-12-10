@@ -2,7 +2,7 @@
 
 [Español](README.md) · [English](README.en.md) · **简体中文** · [Português](README.pt.md)
 
-面向房地产项目的实时地块地图。本**公开演示**使用虚构开发商“Verdal Inmobiliaria”及其虚构项目“Ciudad Verdal”。地图上的土地、价格和人物均为虚构。
+面向房地产项目的实时地块地图。本**公开演示**使用虚构开发商“Verdal Inmobiliaria”。地图上的土地、价格和人物均为虚构。
 
 | 首页 | 地图与地块详情 | 3D 沙盘 | 销售管理后台 |
 |---|---|---|---|
