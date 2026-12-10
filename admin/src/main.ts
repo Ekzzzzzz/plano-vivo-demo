@@ -59,12 +59,12 @@ function leerSesion(): Sesion | null {
 function marca() {
   return h('div', { class: 'marca' },
     LOGO ? h('img', { src: LOGO, alt: '', class: 'logo', width: 40, height: 40 }) : h('span', { class: 'logo logo-texto', 'aria-hidden': 'true' }, 'A'),
-    h('span', {}, h('strong', {}, 'Arenisca Inmobiliaria'), h('small', {}, 'Panel de ventas')),
+    h('span', {}, h('strong', {}, 'Verdal Inmobiliaria'), h('small', {}, 'Panel de ventas')),
   );
 }
 
 function pantallaEntrar(mensaje?: string) {
-  const correoDemo = MODO_PAGES ? usuarioDemo!.correo : MODO_LOCAL ? 'asesora@arenisca.demo' : '';
+  const correoDemo = MODO_PAGES ? usuarioDemo!.correo : MODO_LOCAL ? 'asesora@verdal.demo' : '';
   const correo = h('input', { type: 'email', id: 'correo', name: 'correo', autocomplete: 'username', required: true, value: correoDemo });
   const clave = h('input', { type: 'password', id: 'clave', name: 'clave', autocomplete: 'current-password', required: true });
   const mensajes = h('div', { class: 'mensajes' });
@@ -79,7 +79,7 @@ function pantallaEntrar(mensaje?: string) {
     MODO_PAGES ? h('p', { class: 'nota-chica demo-local' },
       AVISO_NAVEGADOR, ' Usuario: ', h('code', {}, usuarioDemo!.correo), ' · clave: ', h('code', {}, usuarioDemo!.clave)) : null,
     MODO_LOCAL ? h('p', { class: 'nota-chica demo-local' },
-      'Demo local con datos ficticios. Usuario: ', h('code', {}, 'asesora@arenisca.demo'), ' · clave: ', h('code', {}, 'brisas-demo')) : null,
+      'Demo local con datos ficticios. Usuario: ', h('code', {}, 'asesora@verdal.demo'), ' · clave: ', h('code', {}, 'verdal-demo')) : null,
   );
   if (mensaje) aviso(mensajes, 'error', mensaje);
   formulario.addEventListener('submit', async evento => {

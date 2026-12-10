@@ -26,7 +26,7 @@ test('plano.json tiene exactamente las claves del plan (más `areas`, opcional) 
     'rumbo', 'v', 'veredas'].sort());
   assert.equal(plano.v, 1);
   assert.equal(plano.proyecto, PROYECTO);
-  assert.equal(plano.nombre, 'Brisas de Arenisca');
+  assert.equal(plano.nombre, 'Ciudad Verdal');
   assert.ok(esPunto(plano.centro) && Number.isFinite(plano.rumbo));
   const [[o, s], [e, n]] = plano.caja;
   assert.ok(o < e && s < n);
@@ -54,7 +54,7 @@ test('plano.json tiene exactamente las claves del plan (más `areas`, opcional) 
     assert.ok(esPunto(a.slice(0, 2)) && a[2] > 0 && ['molle', 'huarango', 'palmera'].includes(a[3]));
   }
   assert.deepEqual(plano.lugares.map(l => l.id).sort(),
-    ['club', 'mirador', 'parque-las-dunas', 'parque-los-medanos', 'plaza', 'portico']);
+    ['club', 'mirador', 'parque-las-jacarandas', 'parque-los-ficus', 'plaza', 'portico']);
   for (const l of plano.lugares) {
     assert.deepEqual(Object.keys(l).sort(), ['c', 'id', 'nombre', 'texto', 'tipo']);
     assert.ok(esPunto(l.c) && l.texto.length < 100 && !l.texto.includes('\n'));

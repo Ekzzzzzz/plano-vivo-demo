@@ -28,7 +28,7 @@ test('cada idioma tiene las mismas claves y parámetros que el español', () => 
       assert.deepEqual(campos(texto), campos(es.textos[clave]), `${id}: ${clave}`);
     }
     assert.equal(textos.avisoCompleto, textos.avisoTitulo + textos.avisoDetalle, id);
-    assert.ok(textos.avisoCompleto.includes('Arenisca Inmobiliaria'), id);
+    assert.ok(textos.avisoCompleto.includes('Verdal Inmobiliaria'), id);
     if (id !== 'es') assert.notEqual(textos.avisoCompleto, es.textos.avisoCompleto, id);
   }
 });

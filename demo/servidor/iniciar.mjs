@@ -170,7 +170,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     registro(`Lista en ${demo.url}`);
     registro(`  Web pública: ${demo.url}/`);
     registro(`  Panel:       ${demo.url}/admin/   (usuario ficticio, solo local: ${USUARIO_DEMO.correo} / ${USUARIO_DEMO.clave})`);
-    registro(`  Funciones:   ${demo.url}/api/mapa/brisas-de-arenisca · /api/medios/brisas-de-arenisca · POST /api/visitas`);
+    registro(`  Funciones:   ${demo.url}/api/mapa/ciudad-verdal · /api/medios/ciudad-verdal · POST /api/visitas`);
     registro('Ctrl+C para apagar.');
   } catch (error) {
     console.error(error);

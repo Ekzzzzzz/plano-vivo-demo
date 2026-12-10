@@ -8,7 +8,7 @@ import { leerCsv } from '../leer-csv.ts';
 import { columnas, validarTabla, type Celda } from '../reglas.ts';
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
-const proyecto = 'brisas-de-arenisca';
+const proyecto = 'ciudad-verdal';
 const codigo = 'S1-A-1';
 const catalogo = new Set([codigo]);
 const filaBase = [codigo, 'Disponible', '120,25', '35000', '', proyecto, '', '', '', '', '', '', '', '', ''];

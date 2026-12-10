@@ -1,4 +1,4 @@
-// El masterplan ficticio de "Brisas de Arenisca", en metros locales y sin geografía.
+// El masterplan ficticio de "Ciudad Verdal", en metros locales y sin geografía.
 //
 // Ejes: `u` a lo largo del proyecto (del pórtico, u = -350, hacia el mirador, u = +350) y `w` a lo ancho
 // (de -240 a +240, a la derecha de quien entra). La conversión a [lng, lat] la hace generar.mjs con el centro
@@ -40,33 +40,33 @@ const T = {
 
 // Bandas desde el ingreso. Cada celda ocupa una o más columnas (0..3); entre bandas hay una calle local.
 const BANDAS = [
-  { etapa: 'S1', calle: 'Calle Las Conchas', celdas: [
+  { etapa: 'S1', calle: 'Calle Los Cedros', celdas: [
     { cols: [0, 1], area: 'club' }, { cols: [2], mz: T.amplio }, { cols: [3], area: 'deportes' }] },
-  { etapa: 'S1', calle: 'Calle Los Pelícanos', celdas: [
+  { etapa: 'S1', calle: 'Calle Los Laureles', celdas: [
     { cols: [0], mz: T.grande }, { cols: [1], mz: T.grande }, { cols: [2], mz: T.grande }, { cols: [3], mz: T.grande }] },
-  { etapa: 'S1', calle: 'Calle La Brisa', celdas: [
-    { cols: [0], mz: T.medio }, { cols: [1], mz: T.medio }, { cols: [2], parque: 'parque-los-medanos' }, { cols: [3], mz: T.medio }] },
-  { etapa: 'S1', calle: 'Calle El Faro', celdas: [
+  { etapa: 'S1', calle: 'Calle Las Acacias', celdas: [
+    { cols: [0], mz: T.medio }, { cols: [1], mz: T.medio }, { cols: [2], parque: 'parque-los-ficus' }, { cols: [3], mz: T.medio }] },
+  { etapa: 'S1', calle: 'Calle Los Sauces', celdas: [
     { cols: [0], mz: T.compacto }, { cols: [1], mz: T.compacto }, { cols: [2], mz: T.compacto }, { cols: [3], parque: 'parque-el-sol' }] },
-  { etapa: 'S1', calle: 'Calle Las Gaviotas', plaza: true, celdas: [
+  { etapa: 'S1', calle: 'Calle Las Magnolias', plaza: true, celdas: [
     { cols: [0], area: 'comercio', fondo: 84 }, { cols: [1, 2], plaza: true, fondo: 84 }, { cols: [3], area: 'educacion', fondo: 84 }] },
-  { etapa: 'S2', calle: 'Calle El Horizonte', celdas: [
+  { etapa: 'S2', calle: 'Calle Los Tilos', celdas: [
     { cols: [0], mz: T.medio }, { cols: [1], mz: T.medio }, { cols: [2], mz: T.medio }, { cols: [3], mz: T.medio }] },
-  { etapa: 'S2', calle: 'Calle La Caracola', celdas: [
+  { etapa: 'S2', calle: 'Calle Las Retamas', celdas: [
     { cols: [0], mz: T.grande }, { cols: [1], mz: T.grande }, { cols: [2], mz: T.grande }, { cols: [3], mz: T.grande }] },
-  { etapa: 'S2', calle: 'Calle Las Salinas', celdas: [
+  { etapa: 'S2', calle: 'Calle Los Arces', celdas: [
     { cols: [0], mz: T.amplio }, { cols: [1], mz: T.amplio }, { cols: [2], mz: T.amplio }, { cols: [3], mz: T.amplio }] },
   // El parque grande llega hasta 40 m antes del fondo; el resto es el mirador.
-  { etapa: 'S2', calle: 'Calle El Mirador', dejar: 40, celdas: [{ cols: [0, 1, 2, 3], parque: 'parque-las-dunas' }] },
+  { etapa: 'S2', calle: 'Calle El Mirador', dejar: 40, celdas: [{ cols: [0, 1, 2, 3], parque: 'parque-las-jacarandas' }] },
   { etapa: 'S2', mirador: true, celdas: [{ cols: [0, 1, 2, 3], area: 'mirador' }] },
 ];
 
 const NOMBRES = {
-  'parque-los-medanos': 'Parque Los Médanos',
-  'parque-las-dunas': 'Parque Las Dunas',
+  'parque-los-ficus': 'Parque Los Ficus',
+  'parque-las-jacarandas': 'Parque Las Jacarandas',
   'parque-el-sol': 'Parque El Sol',
-  'alameda-arenisca': 'Alameda Arenisca',
-  club: 'Club Arenisca',
+  'alameda-verdal': 'Alameda Verdal',
+  club: 'Club Verdal',
   comercio: 'Zona comercial',
   educacion: 'Área de educación',
   deportes: 'Zona deportiva',
@@ -141,7 +141,7 @@ export function masterplan() {
   const plazaBanda = BANDAS.find(b => b.plaza);
   const finAvenida = plazaBanda.u0 - CALLE;
   verde(-LARGO / 2, finAvenida, -AV1 + 7, AV1 - 7);
-  parques.push({ id: 'alameda-arenisca', nombre: NOMBRES['alameda-arenisca'],
+  parques.push({ id: 'alameda-verdal', nombre: NOMBRES['alameda-verdal'],
     poly: rect(-LARGO / 2 + FRANJA, finAvenida, -AV1 + 7, AV1 - 7) });
 
   const nombreCalleAbajo = i => i === 0 ? 'Av. Perimetral' : BANDAS[i - 1].calle;
@@ -171,15 +171,15 @@ export function masterplan() {
   // Calles: perimetral, avenidas, longitudinales y transversales (ejes con su ancho).
   const P = U + PERIMETRAL / 2, Q = W + PERIMETRAL / 2;
   calles.push({ nombre: 'Av. Perimetral', eje: [[-P, -Q], [P, -Q], [P, Q], [-P, Q], [-P, -Q]], ancho_m: PERIMETRAL });
-  calles.push({ nombre: 'Av. Arenisca', eje: [[-LARGO / 2, 0], [finAvenida + CALLE / 2, 0]], ancho_m: 2 * AV1 });
+  calles.push({ nombre: 'Av. Verdal', eje: [[-LARGO / 2, 0], [finAvenida + CALLE / 2, 0]], ancho_m: 2 * AV1 });
   const inicioDunas = plazaBanda.u1 + CALLE / 2;
-  const parqueDunas = BANDAS.find(b => b.celdas.some(c => c.parque === 'parque-las-dunas'));
-  calles.push({ nombre: 'Av. Las Dunas', eje: [[inicioDunas, 0], [parqueDunas.u0 - CALLE / 2, 0]], ancho_m: 2 * AV2 });
+  const parqueDunas = BANDAS.find(b => b.celdas.some(c => c.parque === 'parque-las-jacarandas'));
+  calles.push({ nombre: 'Av. Los Jardines', eje: [[inicioDunas, 0], [parqueDunas.u0 - CALLE / 2, 0]], ancho_m: 2 * AV2 });
   // Las longitudinales llegan hasta la primera banda que ocupa todo el ancho (la zona deportiva).
   const fondoBanda = BANDAS.find(b => b.celdas.some(c => c.cols.length === 4));
   const ls = (LS[0] + LS[1]) / 2;
-  calles.push({ nombre: 'Calle Los Algarrobos', eje: [[BANDAS[0].u1 + CALLE / 2, -ls], [fondoBanda.u0 - CALLE / 2, -ls]], ancho_m: CALLE });
-  calles.push({ nombre: 'Calle Los Huarangos', eje: [[-P, ls], [fondoBanda.u0 - CALLE / 2, ls]], ancho_m: CALLE });
+  calles.push({ nombre: 'Calle Los Fresnos', eje: [[BANDAS[0].u1 + CALLE / 2, -ls], [fondoBanda.u0 - CALLE / 2, -ls]], ancho_m: CALLE });
+  calles.push({ nombre: 'Calle Los Ceibos', eje: [[-P, ls], [fondoBanda.u0 - CALLE / 2, ls]], ancho_m: CALLE });
   for (const banda of BANDAS) {
     if (banda.mirador) continue;
     const uc = banda.u1 + CALLE / 2;
@@ -280,11 +280,11 @@ export function masterplan() {
       texto: 'Ingreso con control las 24 horas y una alameda de palmeras hasta la plaza.' },
     { id: 'plaza', nombre: 'Plaza central', tipo: 'plaza', c: plaza.c,
       texto: 'El corazón del condominio: óvalo con pileta seca, bancas y sombra.' },
-    { id: 'parque-los-medanos', nombre: NOMBRES['parque-los-medanos'], tipo: 'parque',
-      c: centroDe(parques.find(p => p.id === 'parque-los-medanos').poly),
-      texto: 'Juegos para niños y sombra de huarangos, a pasos de la Etapa 1.' },
-    { id: 'parque-las-dunas', nombre: NOMBRES['parque-las-dunas'], tipo: 'parque',
-      c: centroDe(parques.find(p => p.id === 'parque-las-dunas').poly),
+    { id: 'parque-los-ficus', nombre: NOMBRES['parque-los-ficus'], tipo: 'parque',
+      c: centroDe(parques.find(p => p.id === 'parque-los-ficus').poly),
+      texto: 'Juegos para niños a la sombra de los ficus, a pasos de la Etapa 1.' },
+    { id: 'parque-las-jacarandas', nombre: NOMBRES['parque-las-jacarandas'], tipo: 'parque',
+      c: centroDe(parques.find(p => p.id === 'parque-las-jacarandas').poly),
       texto: 'Zona de picnic, biohuerto y senderos para caminar en la Etapa 2.' },
     { id: 'club', nombre: NOMBRES.club, tipo: 'club', c: centroDe(club.poly),
       texto: 'Piscina, cancha multiusos y salón de eventos para los vecinos.' },

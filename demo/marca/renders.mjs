@@ -47,8 +47,8 @@ const GALERIA = [
   { titulo: "Llegando: el proyecto entre los cerros", camara: { tipo: "general", libre: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.25 }, otra: { pitch: 74, giro: -60, cielo: 0 } } },
   { titulo: "La plaza central y su óvalo", camara: { tipo: "lugar", lugar: "plaza", zoom: 18.25, pitch: 56, giro: 35 } },
   { titulo: "El pórtico de ingreso y la alameda", camara: { tipo: "lugar", lugar: "portico", zoom: 18.3, pitch: 68, giro: 8, adelante: 70 } },
-  { titulo: "Parque Las Dunas", camara: { tipo: "lugar", lugar: "parque-las-dunas", zoom: 17.85, pitch: 62, giro: -30 } },
-  { titulo: "Lotes de la Etapa 1 frente al parque", camara: { tipo: "lugar", lugar: "parque-los-medanos", zoom: 18.1, pitch: 52, giro: 60 } },
+  { titulo: "Parque Las Jacarandas", camara: { tipo: "lugar", lugar: "parque-las-jacarandas", zoom: 17.85, pitch: 62, giro: -30 } },
+  { titulo: "Lotes de la Etapa 1 frente al parque", camara: { tipo: "lugar", lugar: "parque-los-ficus", zoom: 18.1, pitch: 52, giro: 60 } },
 ];
 /** Acercamiento por tipo de lugar (lo chico, más cerca) */
 const ZOOM_LUGAR = { acceso: 18.55, club: 18.45, mirador: 18.6, plaza: 18.15, parque: 17.9 };

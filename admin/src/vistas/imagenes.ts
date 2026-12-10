@@ -7,8 +7,8 @@ import { achicarAWebp, nombreArchivo, type ImagenLista } from '../imagenes.ts';
 
 /** Los lugares del plano (plan.md): cada uno tiene una foto en la web. */
 const LUGARES: [string, string][] = [
-  ['portico', 'Pórtico de ingreso'], ['plaza', 'Plaza central'], ['parque-los-medanos', 'Parque Los Médanos'],
-  ['parque-las-dunas', 'Parque Las Dunas'], ['club', 'Club'], ['mirador', 'Mirador'],
+  ['portico', 'Pórtico de ingreso'], ['plaza', 'Plaza central'], ['parque-los-ficus', 'Parque Los Ficus'],
+  ['parque-las-jacarandas', 'Parque Las Jacarandas'], ['club', 'Club'], ['mirador', 'Mirador'],
 ];
 const NOMBRE_DESTINO: Record<Destino, string> = { proyecto: 'Galería del proyecto', lote: 'Lote', lugar: 'Lugar' };
 

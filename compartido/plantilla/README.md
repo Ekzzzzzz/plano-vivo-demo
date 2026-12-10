@@ -1,6 +1,6 @@
 # Plantilla de lotes y validador
 
-Los archivos `ejemplos/plantilla-ejemplo.xlsx` y `ejemplos/plantilla-ejemplo.csv` contienen todos los lotes de `brisas-de-arenisca`, el proyecto **ficticio** de la demo, con sus áreas, estados, precios y planes inventados (como los descargaría el panel). Para mostrar la importación en la demo:
+Los archivos `ejemplos/plantilla-ejemplo.xlsx` y `ejemplos/plantilla-ejemplo.csv` contienen todos los lotes de `ciudad-verdal`, el proyecto **ficticio** de la demo, con sus áreas, estados, precios y planes inventados (como los descargaría el panel). Para mostrar la importación en la demo:
 
 - `ejemplos/demo-importacion-10-cambios.xlsx` cambia 10 lotes de la etapa 2: dos separados pasan a vendido, dos disponibles pasan a separado y seis suben de precio (+4 %, con sus cuotas). Sin «Exportado en»: se aplica sobre los lotes tal como los carga la semilla.
 - `ejemplos/demo-importacion-con-error.xlsx` es el mismo archivo con dos errores típicos (un precio escrito con «S/» y coma de miles, y el estado «Vendio»): el validador los señala por fila y columna y no deja importar.

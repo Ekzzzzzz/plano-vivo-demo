@@ -53,8 +53,8 @@ export function estadoLote(estado: keyof typeof estados, plural = false): string
 }
 
 const lugares: Record<string, Clave | undefined> = {
-  portico: "lugarPortico", plaza: "lugarPlaza", "parque-los-medanos": "lugarMedanos",
-  "parque-las-dunas": "lugarDunas", club: "lugarClub", mirador: "lugarMirador",
+  portico: "lugarPortico", plaza: "lugarPlaza", "parque-los-ficus": "lugarFicus",
+  "parque-las-jacarandas": "lugarJacarandas", club: "lugarClub", mirador: "lugarMirador",
 };
 
 export function descripcionLugar(id: string, texto?: string): string {

@@ -97,7 +97,7 @@ class Conversion(unittest.TestCase):
         self.assertAlmostEqual(hito["desplazamiento_m"], 0.144, delta=0.002)
         self.assertEqual(plano["type"], "FeatureCollection")
         self.assertEqual((plano["proyecto"], plano["sector"]), (manifiesto["proyecto"], "S1"))
-        self.assertEqual(manifiesto["proyecto"], "brisas-de-arenisca")
+        self.assertEqual(manifiesto["proyecto"], "ciudad-verdal")
         for f in plano["features"]:
             self.assertEqual(f["id"], f["properties"]["id"])
             [anillo] = f["geometry"]["coordinates"]
@@ -272,7 +272,7 @@ class Lectores(unittest.TestCase):
               <path d="m 1,0 q 5,10 10,0 t 10,0 a 5,5 0 0 1 5,5"/>
             </g>
           </svg>
-        """, "brisas-de-arenisca", "S1")
+        """, "ciudad-verdal", "S1")
         [forma] = dibujo.formas
         [puntos] = forma.aplanar(0.05)
         self.assertFalse(forma.cerrada)

@@ -9,16 +9,16 @@ import { hoyEnLima, validarVisita } from '../lib/visita.ts';
 import { fuenteCloudflare } from '../lib/fuente.ts';
 import { ErrorDeDatos } from '../lib/tipos.ts';
 
-const MAPA = JSON.stringify({ v: 2, proyecto: 'brisas-de-arenisca', revision: 5, lotes: { 'S1-A-1': ['disponible', 120, 45000, []] } });
+const MAPA = JSON.stringify({ v: 2, proyecto: 'ciudad-verdal', revision: 5, lotes: { 'S1-A-1': ['disponible', 120, 45000, []] } });
 
 function fuenteFalsa({ mapaTexto = MAPA, fallar = false } = {}) {
   const guardadas = [];
   return {
     guardadas,
-    async mapa(p) { if (fallar) throw new Error('caída'); return p === 'brisas-de-arenisca' ? mapaTexto : null; },
+    async mapa(p) { if (fallar) throw new Error('caída'); return p === 'ciudad-verdal' ? mapaTexto : null; },
     async medios(p) {
       if (fallar) throw new Error('caída');
-      return p === 'brisas-de-arenisca'
+      return p === 'ciudad-verdal'
         ? { v: 1, revision: 4, proyecto: [{ url: '/supabase/x.webp', titulo: 'Nueva' }], lotes: { 'S1-A-1': [{ url: '/supabase/l.webp', titulo: '' }] }, lugares: { plaza: { url: '/supabase/p.webp', titulo: 'Plaza nueva' } } }
         : null;
     },
@@ -39,7 +39,7 @@ const pedir = (ruta, opciones) => new Request(`http://localhost${ruta}`, opcione
 
 test('GET /api/mapa: 200 con ETag; 304 con If-None-Match (también débil o en lista); cuerpo tal cual', async () => {
   const env = { FUENTE: fuenteFalsa() };
-  const primera = await mapa({ request: pedir('/api/mapa/brisas-de-arenisca'), env, params: { proyecto: 'brisas-de-arenisca' } });
+  const primera = await mapa({ request: pedir('/api/mapa/ciudad-verdal'), env, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(primera.status, 200);
   assert.equal(await primera.text(), MAPA);
   const etag = primera.headers.get('etag');
@@ -47,15 +47,15 @@ test('GET /api/mapa: 200 con ETag; 304 con If-None-Match (también débil o en l
   assert.match(primera.headers.get('cache-control'), /max-age=0/);
   assert.match(primera.headers.get('content-type'), /application\/json/);
   for (const cabecera of [etag, `W/${etag}`, `"otro", ${etag}`, '*']) {
-    const r = await mapa({ request: pedir('/api/mapa/brisas-de-arenisca', { headers: { 'if-none-match': cabecera } }), env, params: { proyecto: 'brisas-de-arenisca' } });
+    const r = await mapa({ request: pedir('/api/mapa/ciudad-verdal', { headers: { 'if-none-match': cabecera } }), env, params: { proyecto: 'ciudad-verdal' } });
     assert.equal(r.status, 304, cabecera);
     assert.equal(r.headers.get('etag'), etag);
     assert.equal(await r.text(), '');
   }
-  const viejo = await mapa({ request: pedir('/api/mapa/brisas-de-arenisca', { headers: { 'if-none-match': '"viejo"' } }), env, params: { proyecto: 'brisas-de-arenisca' } });
+  const viejo = await mapa({ request: pedir('/api/mapa/ciudad-verdal', { headers: { 'if-none-match': '"viejo"' } }), env, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(viejo.status, 200);
   const otroEnv = { FUENTE: fuenteFalsa({ mapaTexto: MAPA.replace('45000', '46000') }) };
-  const cambiado = await mapa({ request: pedir('/api/mapa/brisas-de-arenisca', { headers: { 'if-none-match': etag } }), env: otroEnv, params: { proyecto: 'brisas-de-arenisca' } });
+  const cambiado = await mapa({ request: pedir('/api/mapa/ciudad-verdal', { headers: { 'if-none-match': etag } }), env: otroEnv, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(cambiado.status, 200, 'un cuerpo distinto cambia el ETag');
 });
 
@@ -66,13 +66,13 @@ test('GET /api/mapa: proyecto inexistente o mal escrito = 404; fuente caída = 5
     assert.equal(r.status, 404, proyecto);
     assert.equal((await r.json()).error, 'PROYECTO_DESCONOCIDO');
   }
-  const caida = await mapa({ request: pedir('/api/mapa/brisas-de-arenisca'), env: { FUENTE: fuenteFalsa({ fallar: true }) }, params: { proyecto: 'brisas-de-arenisca' } });
+  const caida = await mapa({ request: pedir('/api/mapa/ciudad-verdal'), env: { FUENTE: fuenteFalsa({ fallar: true }) }, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(caida.status, 503);
 });
 
 test('GET /api/medios: junta build + subidos (lo subido primero; el lugar subido reemplaza), con ETag y 404', async () => {
   const env = { FUENTE: fuenteFalsa(), ASSETS };
-  const r = await medios({ request: pedir('/api/medios/brisas-de-arenisca'), env, params: { proyecto: 'brisas-de-arenisca' } });
+  const r = await medios({ request: pedir('/api/medios/ciudad-verdal'), env, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(r.status, 200);
   const cuerpo = await r.json();
   assert.equal(cuerpo.revision, 7);
@@ -80,16 +80,16 @@ test('GET /api/medios: junta build + subidos (lo subido primero; el lugar subido
   assert.equal(cuerpo.lugares.plaza.titulo, 'Plaza nueva');
   assert.equal(cuerpo.lugares.club.titulo, 'Club');
   assert.equal(cuerpo.lotes['S1-A-1'].length, 1);
-  const r304 = await medios({ request: pedir('/api/medios/brisas-de-arenisca', { headers: { 'if-none-match': r.headers.get('etag') } }), env, params: { proyecto: 'brisas-de-arenisca' } });
+  const r304 = await medios({ request: pedir('/api/medios/ciudad-verdal', { headers: { 'if-none-match': r.headers.get('etag') } }), env, params: { proyecto: 'ciudad-verdal' } });
   assert.equal(r304.status, 304);
-  const sinBuild = await medios({ request: pedir('/api/medios/brisas-de-arenisca'), env: { FUENTE: fuenteFalsa() }, params: { proyecto: 'brisas-de-arenisca' } });
+  const sinBuild = await medios({ request: pedir('/api/medios/ciudad-verdal'), env: { FUENTE: fuenteFalsa() }, params: { proyecto: 'ciudad-verdal' } });
   assert.equal((await sinBuild.json()).revision, 4);
   const nada = await medios({ request: pedir('/api/medios/no-existe'), env, params: { proyecto: 'no-existe' } });
   assert.equal(nada.status, 404);
 });
 
 const manana = new Date(Date.now() + 86400_000 * 2).toISOString().slice(0, 10);
-const VALIDA = { proyecto: 'brisas-de-arenisca', lote: 'S1-A-1', nombre: 'Ana Pérez', contacto: 'ana@ejemplo.test', fecha: manana, mensaje: 'Quiero ver el lote' };
+const VALIDA = { proyecto: 'ciudad-verdal', lote: 'S1-A-1', nombre: 'Ana Pérez', contacto: 'ana@ejemplo.test', fecha: manana, mensaje: 'Quiero ver el lote' };
 
 async function enviar(cuerpo, env = { FUENTE: fuenteFalsa() }, tipo = 'application/json') {
   const r = await visitas({ request: pedir('/api/visitas', { method: 'POST', headers: { 'content-type': tipo }, body: typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo) }), env, params: {} });
@@ -149,12 +149,12 @@ test('coincide(): etiquetas fuertes, débiles, listas y comodín', () => {
 });
 
 test('fuente de Cloudflare: lee KV y agenda por la RPC de Supabase (fetch simulado)', async () => {
-  const kv = new Map([['mapa:brisas-de-arenisca', MAPA]]);
+  const kv = new Map([['mapa:ciudad-verdal', MAPA]]);
   const env = { MAPAS: { get: async c => kv.get(c) ?? null }, SUPABASE_URL: 'https://ejemplo.supabase.co/', SUPABASE_ANON_KEY: 'anon' };
   const fuente = fuenteCloudflare(env);
-  assert.equal(await fuente.mapa('brisas-de-arenisca'), MAPA);
+  assert.equal(await fuente.mapa('ciudad-verdal'), MAPA);
   assert.equal(await fuente.mapa('otro'), null);
-  assert.deepEqual(await fuente.medios('brisas-de-arenisca'), { v: 1, revision: 0, proyecto: [], lotes: {}, lugares: {} });
+  assert.deepEqual(await fuente.medios('ciudad-verdal'), { v: 1, revision: 0, proyecto: [], lotes: {}, lugares: {} });
   assert.equal(await fuente.medios('otro'), null);
   const original = globalThis.fetch;
   const llamadas = [];

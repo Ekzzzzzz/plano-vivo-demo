@@ -4,7 +4,7 @@ import { ErrorDatos, type Cambios, type CambioImportacion, type Carga, type Come
   type Destino, type Exportacion, type Lote, type Medio, type Proyecto, type ResultadoGuardar,
   type ResultadoImportacion, type Sesion, type Visita } from './tipos.ts';
 
-export const USUARIO_NAVEGADOR = { correo: 'asesora@arenisca.demo', clave: 'brisas-demo' };
+export const USUARIO_NAVEGADOR = { correo: 'asesora@verdal.demo', clave: 'verdal-demo' };
 const SESION: Sesion = { token: 'demo-navegador', usuario: { id: 'demo-navegador', correo: USUARIO_NAVEGADOR.correo } };
 const PROYECTO: Proyecto = { proyecto: semilla.proyecto, nombre: semilla.nombre, campos: semilla.campos };
 const catalogo = new Map<string, Lote>();

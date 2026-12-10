@@ -18,7 +18,7 @@ import { escribirXlsx, filasDePlantilla } from '../admin/src/excel/escribir-xlsx
 import { validarArchivo } from '../admin/src/excel/importar.ts';
 
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
-const PROYECTO = 'brisas-de-arenisca';
+const PROYECTO = 'ciudad-verdal';
 const META_S = 15;
 const args = process.argv.slice(2);
 const VECES = Number(args[args.indexOf('--veces') + 1]) || 8;

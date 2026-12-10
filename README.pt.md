@@ -2,7 +2,7 @@
 
 [Español](README.md) · [English](README.en.md) · [简体中文](README.zh.md) · **Português**
 
-Mapa de lotes em tempo real para empreendimentos imobiliários. Esta **demonstração pública** apresenta a incorporadora **fictícia** “Arenisca Inmobiliaria” e seu empreendimento “Brisas de Arenisca”. O terreno desenhado, os preços e as pessoas são fictícios.
+Mapa de lotes em tempo real para empreendimentos imobiliários. Esta **demonstração pública** apresenta a incorporadora **fictícia** “Verdal Inmobiliaria” e seu empreendimento “Ciudad Verdal”. O terreno desenhado, os preços e as pessoas são fictícios.
 
 | Página inicial | Mapa e ficha | Maquete 3D | Painel de vendas |
 |---|---|---|---|
@@ -14,8 +14,8 @@ Mais capturas de celular e computador em resolução 2× estão em [`docs/captur
 
 - **Mapa de lotes** com situação em tempo real (disponível, reservado ou vendido), contagem por situação, filtros de preço, área, esquina e frente para o parque, busca por quadra e lote, pontos de interesse e etapas do empreendimento.
 - **Ficha do lote** com desenho e dimensões, preço total e preço por m². O **simulador de parcelas** calcula a parcela mensal na hora ao ajustar a entrada e o prazo. **Compartilhar** gera um link direto para o lote.
-- **Maquete 3D** sobre o relevo do deserto litorâneo, com quadras e lotes em relevo, parques arborizados, praça, portaria, colinas e um sobrevoo. É carregada sob demanda.
-- **Entorno criado para a demo**, no mapa, na maquete 3D e na página inicial: um vale com lavouras, canais de irrigação e fileiras de árvores, a rodovia, o acesso até a portaria, estradas de terra, casas de sítio, um reservatório e algarrobos (huarangos). Tudo gerado por código, sem imagens de satélite.
+- **Maquete 3D** no estilo de maquete de arquitetura: quadras e lotes em relevo, ruas com calçadas e canteiros centrais arborizados, parques cheios de árvores, praça, portaria, equipamentos, luz lateral com sombras, céu e colinas ao fundo, e um sobrevoo. É carregada sob demanda.
+- **Entorno criado para a demo**, no mapa, na maquete 3D e na página inicial: o empreendimento fica na borda de uma cidade em crescimento, com bairros de casas, avenidas arborizadas, comércio, uma escola, parques e água com margens verdes, e as colinas ao fundo. Tudo gerado por código, sem imagens de satélite.
 - **Agendamento de visita** pela ficha do lote.
 - **Painel de vendas** com login, edição de situação e preço, importação de Excel com validação linha a linha e prévia, envio de imagens e consulta aos pedidos de visita. O mapa público reflete a alteração em segundos.
 
@@ -44,7 +44,7 @@ Use Node 24, Python 3.14 e Google Chrome (para medições e capturas).
 
 ```sh
 npm ci
-npm run demo            # Site em http://localhost:8080 · painel em /admin/ (login de teste: asesora@arenisca.demo / brisas-demo)
+npm run demo            # Site em http://localhost:8080 · painel em /admin/ (login de teste: asesora@verdal.demo / verdal-demo)
 npm test                # Executa todos os testes
 npm run demo:medir      # Mede o tempo de uma alteração no painel até aparecer no mapa público (docs/medicion-actualizacion.md)
 npm run demo:capturas   # Percorre o site e o painel e salva capturas em 2× em docs/capturas/

@@ -18,7 +18,7 @@ function fallar(codigo: string, mensaje: string): never {
 
 const [archivo, opcion, proyectoElegido, ...sobrantes] = process.argv.slice(2);
 if (!archivo || sobrantes.length || (opcion !== undefined && (opcion !== '--proyecto' || !proyectoElegido))) {
-  fallar('USO', 'Usa node validar.ts archivo.xlsx [--proyecto brisas-de-arenisca] o indica un archivo .csv.');
+  fallar('USO', 'Usa node validar.ts archivo.xlsx [--proyecto ciudad-verdal] o indica un archivo .csv.');
 }
 const extension = extname(archivo).toLowerCase();
 if (extension !== '.csv' && extension !== '.xlsx') fallar('TIPO_ARCHIVO', 'Elige un archivo con extensión .xlsx o .csv.');

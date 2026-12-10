@@ -96,7 +96,7 @@ try {
       const fechaLocal = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(fecha));
       await ver('#visita-fecha', fechaLocal);
       await escribir('#visita-form [name=nombre]', 'Visita de prueba');
-      await escribir('#visita-form [name=contacto]', 'ejemplo@arenisca.demo');
+      await escribir('#visita-form [name=contacto]', 'ejemplo@verdal.demo');
       await clic('#visita-enviar');
       await ver('#visita-estado', textos.visitaAgendada);
       await clic('#visita-cerrar');

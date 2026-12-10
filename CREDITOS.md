@@ -1,6 +1,6 @@
 # Créditos y licencias
 
-Todo el contenido de esta demo es **ficticio**: "Arenisca Inmobiliaria" y "Brisas de Arenisca" no existen. Los lotes, precios, nombres, correos y lugares son inventados. El terreno se ubica en una pampa desértica sin proyectos, solo para tener cerros reales de fondo.
+Todo el contenido de esta demo es **ficticio**: "Verdal Inmobiliaria" y "Ciudad Verdal" no existen. Los lotes, precios, nombres, correos y lugares son inventados. Solo el relieve es real: el de una zona sin proyectos ni construcciones, para tener cerros reales de fondo. La ciudad, los barrios y todo lo que rodea al proyecto son inventados.
 
 | Qué | Dónde | Origen | Licencia |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Todo el contenido de esta demo es **ficticio**: "Arenisca Inmobiliaria" y "Brisa
 | Alrededores del valle costero ficticio (chacras, agua, caminos, huarangos, galpones y postes) | `demo/generar/valle.ts`, `demo/generar/aereo.ts`, `web/public/suelo/`, `web/src/maqueta3d.ts` | Trazado, texturas procedurales y volúmenes creados para la demo con una semilla fija | Propios del proyecto |
 | Imágenes de la portada, de los lugares y de la galería | `web/public/media/`, `web/public/datos/medios.json` | Renders de la Maqueta 3D de esta demo, hechos con `demo/marca/renders.mjs` (sin fotos de terceros ni de proyectos reales); cada una dice que es un render de una maqueta ficticia | Propias del proyecto |
 | Plano, manzanas, lotes y árboles | `web/public/datos/`, `planos/ejemplos/` | Generados con `demo/generar/` | Propios del proyecto |
-| Logo de Arenisca | `web/index.html` (SVG en línea) | Dibujado para la demo | Propio del proyecto |
+| Logo de Verdal (una V de dos hojas) y colores de la marca | `web/index.html` (SVG en línea), `web/src/estilos.css` | Dibujado para la demo | Propio del proyecto |
 | Tipografías de la página | — | Las del sistema operativo de quien visita | — |
 | Glifos de los nombres del mapa (Noto Sans Regular y Medium, rango 0-255, PBF) | `web/public/fuentes/` | Noto Sans (Google), en el formato de protomaps/basemaps-assets | SIL Open Font License 1.1 |
 | Mapa (biblioteca) | `node_modules/maplibre-gl` | MapLibre GL JS | BSD-3-Clause |

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" data-proyecto="brisas-de-arenisca" data-sector="S1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" data-proyecto="ciudad-verdal" data-sector="S1">
   <g id="lotes" fill="none" stroke="#646464">
     <g transform="translate(10 20)">
       <polygon id="S1-A-1" points="263,298 256,298 253,295 253,277 263,277"/>
@@ -239,20 +239,20 @@
   <g id="calles" fill="none" stroke="#8393a0">
     <path data-nombre="Av. Perimetral" d="M56 324L56 33"/>
     <path data-nombre="Av. Perimetral" d="M444 33L444 324L56 324"/>
-    <path data-nombre="Av. Arenisca" d="M250 370L250 129"/>
-    <path data-nombre="Calle Los Algarrobos" d="M150 270L150 33"/>
-    <path data-nombre="Calle Los Huarangos" d="M350 324L350 33"/>
-    <path data-nombre="Calle Las Conchas" d="M56 270L444 270"/>
-    <path data-nombre="Calle Los Pelícanos" d="M56 218L444 218"/>
-    <path data-nombre="Calle La Brisa" d="M56 170L444 170"/>
-    <path data-nombre="Calle El Faro" d="M56 129L444 129"/>
-    <path data-nombre="Calle Las Gaviotas" d="M56 33L444 33"/>
+    <path data-nombre="Av. Verdal" d="M250 370L250 129"/>
+    <path data-nombre="Calle Los Fresnos" d="M150 270L150 33"/>
+    <path data-nombre="Calle Los Ceibos" d="M350 324L350 33"/>
+    <path data-nombre="Calle Los Cedros" d="M56 270L444 270"/>
+    <path data-nombre="Calle Los Laureles" d="M56 218L444 218"/>
+    <path data-nombre="Calle Las Acacias" d="M56 170L444 170"/>
+    <path data-nombre="Calle Los Sauces" d="M56 129L444 129"/>
+    <path data-nombre="Calle Las Magnolias" d="M56 33L444 33"/>
   </g>
   <g id="areas-comunes" fill="none" stroke="#8393a0">
-    <path data-nombre="Parque Los Médanos" d="M344 212L263 212L263 176L344 176Z"/>
+    <path data-nombre="Parque Los Ficus" d="M344 212L263 212L263 176L344 176Z"/>
     <path data-nombre="Parque El Sol" d="M438 164L356 164L356 135L438 135Z"/>
-    <path data-nombre="Alameda Arenisca" d="M256 330L244 330L244 135L256 135Z"/>
-    <path data-nombre="Club Arenisca" d="M237 318L62 318L62 276L237 276Z"/>
+    <path data-nombre="Alameda Verdal" d="M256 330L244 330L244 135L256 135Z"/>
+    <path data-nombre="Club Verdal" d="M237 318L62 318L62 276L237 276Z"/>
     <path data-nombre="Zona deportiva" d="M438 318L356 318L356 276L438 276Z"/>
     <path data-nombre="Zona comercial" d="M144 123L62 123L62 39L144 39Z"/>
     <path data-nombre="Área de educación" d="M438 123L356 123L356 39L438 39Z"/>

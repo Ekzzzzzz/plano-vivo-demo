@@ -44,7 +44,7 @@ const FRENTE = 8, FONDO = 18, POR_FILA = 8, VEREDA = 2;
 const COLUMNAS = [-205, -125, 125, 205];
 const FILAS = [156, 104, 52, 0, -52, -104];
 const anchoMz = POR_FILA * FRENTE, altoMz = 2 * FONDO;
-const NOMBRES_FILA = ["Calle Los Médanos", "Calle Las Dunas", "Calle El Huarango", "Calle La Brisa", "Calle Arena Fina", "Calle El Molle", "Calle Las Conchas"];
+const NOMBRES_FILA = ["Calle Los Médanos", "Calle Las Dunas", "Calle El Huarango", "Calle Las Acacias", "Calle Arena Fina", "Calle El Molle", "Calle Los Cedros"];
 
 const manzanas = [], lotes = [], veredas = [], calles = [], arboles = [];
 const letras = "ABCDEFGHIJKLMNOPQRSTUVWX";
@@ -85,14 +85,14 @@ for (let f = 0; f <= FILAS.length; f++) {
 for (const [u, nombre] of [[-245, "Jr. Los Cactus"], [-165, "Jr. La Garúa"], [-85, "Jr. El Faro"], [85, "Jr. Las Gaviotas"], [165, "Jr. El Sol"], [245, "Jr. Las Lomas"]]) {
   calles.push({ nombre, eje: [aGeo(u, -182), aGeo(u, 182)], ancho_m: 12 });
 }
-calles.push({ nombre: "Av. Arenisca", eje: [aGeo(0, -240), aGeo(0, -60)], ancho_m: 18 });
-calles.push({ nombre: "Av. Arenisca", eje: [aGeo(0, 60), aGeo(0, 182)], ancho_m: 14 });
+calles.push({ nombre: "Av. Verdal", eje: [aGeo(0, -240), aGeo(0, -60)], ancho_m: 18 });
+calles.push({ nombre: "Av. Verdal", eje: [aGeo(0, 60), aGeo(0, 182)], ancho_m: 14 });
 calles.push({ nombre: "Av. del Mirador", eje: [aGeo(-245, 182), aGeo(245, 182)], ancho_m: 12 });
 calles.push({ nombre: "Av. Costanera", eje: [aGeo(-245, -182), aGeo(245, -182)], ancho_m: 12 });
 
 const parques = [
-  { id: "parque-los-medanos", nombre: "Parque Los Médanos", poly: rect(-340, -176, -251, 176) },
-  { id: "parque-las-dunas", nombre: "Parque Las Dunas", poly: rect(251, -176, 340, 176) },
+  { id: "parque-los-ficus", nombre: "Parque Los Ficus", poly: rect(-340, -176, -251, 176) },
+  { id: "parque-las-jacarandas", nombre: "Parque Las Jacarandas", poly: rect(251, -176, 340, 176) },
   { id: "bermas-avenida", nombre: "Bermas de la avenida", poly: rect(-30, -232, -11, -66) },
   { id: "bermas-avenida-2", nombre: "Bermas de la avenida", poly: rect(11, -232, 30, -66) },
 ];
@@ -113,7 +113,7 @@ for (let u = -330; u <= 330; u += 16) arboles.push([...aGeo(u, -236), 5 + azar()
 for (let k = 0; k < 40; k++) arboles.push([...aGeo(-70 + azar() * 140, 100 + azar() * 70), 4 + azar() * 3, azar() < 0.5 ? "molle" : "palmera"]);
 
 const plano = {
-  v: 1, proyecto: "brisas-de-arenisca", nombre: "Brisas de Arenisca",
+  v: 1, proyecto: "ciudad-verdal", nombre: "Ciudad Verdal",
   centro: CENTRO, rumbo: RUMBO,
   caja: (() => {
     const pts = rect(-LARGO / 2, -ANCHO / 2, LARGO / 2, ANCHO / 2);
@@ -127,10 +127,10 @@ const plano = {
   ],
   manzanas, lotes, calles, veredas, parques, plaza, portico, arboles,
   lugares: [
-    { id: "portico", nombre: "Pórtico de ingreso", tipo: "acceso", c: aGeo(0, -232), texto: "La entrada por la Av. Arenisca, con control de acceso." },
+    { id: "portico", nombre: "Pórtico de ingreso", tipo: "acceso", c: aGeo(0, -232), texto: "La entrada por la Av. Verdal, con control de acceso." },
     { id: "plaza", nombre: "Plaza central", tipo: "plaza", c: aGeo(0, 0), texto: "El óvalo con palmeras al centro del proyecto." },
-    { id: "parque-los-medanos", nombre: "Parque Los Médanos", tipo: "parque", c: aGeo(-296, 0), texto: "Juegos para niños y senderos entre molles." },
-    { id: "parque-las-dunas", nombre: "Parque Las Dunas", tipo: "parque", c: aGeo(296, 0), texto: "Área verde con huarangos y zona de picnic." },
+    { id: "parque-los-ficus", nombre: "Parque Los Ficus", tipo: "parque", c: aGeo(-296, 0), texto: "Juegos para niños y senderos entre molles." },
+    { id: "parque-las-jacarandas", nombre: "Parque Las Jacarandas", tipo: "parque", c: aGeo(296, 0), texto: "Área verde con huarangos y zona de picnic." },
     { id: "club", nombre: "Club house", tipo: "club", c: aGeo(0, 140), texto: "Piscina, parrillas y salón de usos múltiples." },
     { id: "mirador", nombre: "Mirador", tipo: "mirador", c: aGeo(300, 215), texto: "Vista a los cerros y al mar al atardecer." },
   ],
@@ -156,7 +156,7 @@ for (const l of lotes) {
   lotesV2[l.id] = ["disponible", l.area_m2, precio, planes];
 }
 const mapaPublico = {
-  v: 2, proyecto: "brisas-de-arenisca", revision: 1, publicado_en: "2026-12-09T18:00:00.000Z", sectores: ["S1", "S2"],
+  v: 2, proyecto: "ciudad-verdal", revision: 1, publicado_en: "2026-12-09T18:00:00.000Z", sectores: ["S1", "S2"],
   campos: { disponible: ["estado", "area_m2", "precio_contado", "planes"], separado: ["estado", "area_m2"], vendido: ["estado"] },
   lotes: lotesV2,
 };

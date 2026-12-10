@@ -2,7 +2,7 @@
 
 **Español** · [English](README.en.md) · [简体中文](README.zh.md) · [Português](README.pt.md)
 
-Mapa de lotes en vivo para proyectos inmobiliarios. Esta es la **demo pública** con una inmobiliaria **ficticia** ("Arenisca Inmobiliaria", proyecto "Brisas de Arenisca"): nada de lo que se ve es real, ni el terreno dibujado, ni los precios, ni las personas.
+Mapa de lotes en vivo para proyectos inmobiliarios. Esta es la **demo pública** con una inmobiliaria **ficticia** ("Verdal Inmobiliaria", proyecto "Ciudad Verdal"): nada de lo que se ve es real, ni el terreno dibujado, ni los precios, ni las personas.
 
 | Portada | Mapa y ficha | Maqueta 3D | Panel de ventas |
 |---|---|---|---|
@@ -13,8 +13,8 @@ Más capturas (celular y escritorio, a 2×) en [`docs/capturas/`](docs/capturas/
 ## Qué hace
 - **Mapa de lotes** con el estado en vivo (disponible, separado, vendido), conteos, filtros por precio, área, esquina y frente a parque, búsqueda por manzana y lote, lugares del proyecto y etapas.
 - **Ficha del lote** con el dibujo y sus medidas, precio y precio por m², y un **cotizador con deslizadores** (inicial y plazo) que calcula la cuota al instante. **Compartir** da un enlace directo al lote.
-- **Maqueta 3D** del proyecto sobre el relieve de una zona desértica de la costa (manzanas y lotes levantados, parques con árboles, plaza, pórtico, cerros y un vuelo de cámara). Se descarga solo si se pide.
-- **Alrededores creados para la demo**, en el Mapa, la Maqueta 3D y la portada: un valle con chacras, canales y filas de árboles, la carretera, el camino de acceso al pórtico, trochas, casas de chacra, un reservorio y huarangos. Todo generado por código, sin fotos satelitales.
+- **Maqueta 3D** del proyecto, como una maqueta de arquitecto: manzanas y lotes levantados, calles con veredas y bermas arboladas, parques llenos de árboles, plaza, pórtico, equipamiento, luz de costado con sombras, cielo y cerros de fondo, y un vuelo de cámara. Se descarga solo si se pide.
+- **Alrededores creados para la demo**, en el Mapa, la Maqueta 3D y la portada: el proyecto queda en el borde de una ciudad que crece, con barrios de casas, avenidas arboladas, comercio, un colegio, parques y agua con su franja verde, y los cerros al fondo. Todo generado por código, sin fotos satelitales.
 - **Agendar visita** desde la ficha.
 - **Panel de ventas:** entrar, cambiar estado y precio, importar un Excel con validación fila por fila y vista previa, subir imágenes y ver las visitas. El mapa público refleja el cambio en segundos.
 
@@ -41,7 +41,7 @@ Con Node 24, Python 3.14 y Google Chrome (para las mediciones y capturas):
 
 ```sh
 npm ci
-npm run demo            # web en http://localhost:8080 · panel en /admin/ (usuario ficticio: asesora@arenisca.demo / brisas-demo)
+npm run demo            # web en http://localhost:8080 · panel en /admin/ (usuario ficticio: asesora@verdal.demo / verdal-demo)
 npm test                # todas las pruebas
 npm run demo:medir      # del panel al mapa público: cuánto tarda un cambio (docs/medicion-actualizacion.md)
 npm run demo:capturas   # recorre la web y el panel y guarda capturas a 2× en docs/capturas/

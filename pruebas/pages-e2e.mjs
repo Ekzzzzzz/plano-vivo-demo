@@ -92,7 +92,7 @@ try {
     await verPanel('#guardar-lote');
   }
   await verPanel('#entrar');
-  assert.match(await enPanel('return d.body.textContent'), /brisas-demo/);
+  assert.match(await enPanel('return d.body.textContent'), /verdal-demo/);
   await enPanel(`
     d.querySelector("#correo").value = ${texto(USUARIO_NAVEGADOR.correo)};
     d.querySelector("#clave").value = ${texto(USUARIO_NAVEGADOR.clave)};

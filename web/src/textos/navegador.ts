@@ -31,7 +31,7 @@ export async function iniciarIdioma(): Promise<void> {
   const formato = new Intl.NumberFormat(locale());
   if (html.dataset.idioma !== elegido) {
     const lotes = html.dataset.lotes;
-    const campos = { lotes: lotes ? formato.format(Number(lotes)) : "", proyecto: "Brisas de Arenisca" };
+    const campos = { lotes: lotes ? formato.format(Number(lotes)) : "", proyecto: "Ciudad Verdal" };
     for (const el of document.querySelectorAll<HTMLElement>("[data-texto]")) {
       el.textContent = t(el.dataset.texto as Clave, campos);
     }

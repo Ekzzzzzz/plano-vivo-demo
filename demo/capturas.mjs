@@ -18,7 +18,7 @@ import { escribirXlsx, filasDePlantilla } from '../admin/src/excel/escribir-xlsx
 const RAIZ = fileURLToPath(new URL('../', import.meta.url));
 const SALIDA = `${RAIZ}docs/capturas/`;
 const TMP = `${RAIZ}.tmp/capturas/`;
-const PROYECTO = 'brisas-de-arenisca';
+const PROYECTO = 'ciudad-verdal';
 const LOTE = 'S1-A-7';
 const args = process.argv.slice(2);
 const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;

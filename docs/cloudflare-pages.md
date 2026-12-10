@@ -18,7 +18,7 @@ Pages instala las dependencias de npm desde el repositorio. El build produce el 
 
 ## Probar el panel
 
-Abre `/admin/` y entra con el usuario que se muestra en pantalla (`asesora@arenisca.demo` y `brisas-demo`). Abre el mapa en otra pestaña con **Ver la web**. Cambia un lote, aplica el Excel de ejemplo que se descarga en **Excel** o sube una foto. **Agendar visita** guarda la solicitud para verla en **Visitas**.
+Abre `/admin/` y entra con el usuario que se muestra en pantalla (`asesora@verdal.demo` y `verdal-demo`). Abre el mapa en otra pestaña con **Ver la web**. Cambia un lote, aplica el Excel de ejemplo que se descarga en **Excel** o sube una foto. **Agendar visita** guarda la solicitud para verla en **Visitas**.
 
 Los cambios se guardan en IndexedDB y se comparten entre pestañas del mismo sitio y perfil de navegador. Cada visitante empieza con los datos de ejemplo. **Reiniciar demo** borra las ediciones, las fotos subidas y las visitas de ese perfil y recupera los datos iniciales para el mapa y el panel.
 

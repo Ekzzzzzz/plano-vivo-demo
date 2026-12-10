@@ -21,7 +21,7 @@ CAPAS_PUBLICAS = tuple(CAPAS_GEOMETRIA.values())[1:]
 
 def _catalogo(catalogo, proyecto, sector):
     if not isinstance(proyecto, str) or not PROYECTO.fullmatch(proyecto):
-        raise ValueError("El proyecto debe ser un código en minúsculas, por ejemplo brisas-de-arenisca")
+        raise ValueError("El proyecto debe ser un código en minúsculas, por ejemplo ciudad-verdal")
     if not isinstance(sector, str) or not SECTOR.fullmatch(sector):
         raise ValueError("El sector debe ser un código en mayúsculas, por ejemplo S1")
     if catalogo["proyecto"] != proyecto:

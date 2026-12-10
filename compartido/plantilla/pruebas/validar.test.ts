@@ -12,7 +12,7 @@ type LoteCatalogo = { codigo: string; area_m2: number; estado: string; precio_co
   planes: { meses: number; inicial: number | null; cuota: number | null }[] };
 const catalogoEjemplo: { proyecto: string; lotes: LoteCatalogo[] } =
   JSON.parse(readFileSync(new URL('../catalogo.json', import.meta.url), 'utf8'));
-const proyecto = 'brisas-de-arenisca';
+const proyecto = 'ciudad-verdal';
 
 function ejecutar(ruta: string, ...args: string[]) {
   const proceso = spawnSync(process.execPath, ['validar.ts', ruta, ...args], {

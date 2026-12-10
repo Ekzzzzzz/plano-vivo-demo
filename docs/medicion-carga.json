@@ -250,12 +250,12 @@
         "fase": "3-maqueta"
       },
       {
-        "ruta": "/api/mapa/brisas-de-arenisca",
+        "ruta": "/api/mapa/ciudad-verdal",
         "kb": 3,
         "fase": "1-portada"
       },
       {
-        "ruta": "/api/medios/brisas-de-arenisca",
+        "ruta": "/api/medios/ciudad-verdal",
         "kb": 1,
         "fase": "1-portada"
       }

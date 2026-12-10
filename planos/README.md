@@ -19,7 +19,7 @@ npm run test
 
 ## Sector de prueba compartido
 
-La ruta fija es [`ejemplos/sector-compartido/sector.json`](ejemplos/sector-compartido/sector.json). El archivo señala, con rutas relativas a su directorio, la geometría con hash, el catálogo y el JSON público v2. Es la etapa 1 (sector S1) de `brisas-de-arenisca`, el proyecto **ficticio** de la demo: todo (dibujo, áreas, estados, importes e hitos) lo genera `node demo/generar/generar.mjs` desde el mismo masterplan que usa la web, y luego este conversor lo pasa a GeoJSON. Las áreas del catálogo son las del dibujo, con dos decimales. El hito de verificación lleva un desplazamiento sintético de 0,144 m. Además, cinco lotes tienen casos de borde para las pruebas de integración (en la demo esos lotes tienen datos normales):
+La ruta fija es [`ejemplos/sector-compartido/sector.json`](ejemplos/sector-compartido/sector.json). El archivo señala, con rutas relativas a su directorio, la geometría con hash, el catálogo y el JSON público v2. Es la etapa 1 (sector S1) de `ciudad-verdal`, el proyecto **ficticio** de la demo: todo (dibujo, áreas, estados, importes e hitos) lo genera `node demo/generar/generar.mjs` desde el mismo masterplan que usa la web, y luego este conversor lo pasa a GeoJSON. Las áreas del catálogo son las del dibujo, con dos decimales. El hito de verificación lleva un desplazamiento sintético de 0,144 m. Además, cinco lotes tienen casos de borde para las pruebas de integración (en la demo esos lotes tienen datos normales):
 
 | Código | Caso para integrar |
 |---|---|

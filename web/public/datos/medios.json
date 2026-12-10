@@ -33,7 +33,7 @@
     {
       "url": "/media/galeria/5.webp",
       "srcset": "/media/galeria/5-800.webp 800w, /media/galeria/5.webp 1600w",
-      "titulo": "Parque Las Dunas · render de la maqueta 3D (proyecto ficticio)",
+      "titulo": "Parque Las Jacarandas · render de la maqueta 3D (proyecto ficticio)",
       "ancho": 1600,
       "alto": 1000
     },
@@ -59,21 +59,21 @@
       "ancho": 800,
       "alto": 500
     },
-    "parque-los-medanos": {
-      "url": "/media/lugares/parque-los-medanos.webp",
-      "titulo": "Parque Los Médanos · render de la maqueta 3D (proyecto ficticio)",
+    "parque-los-ficus": {
+      "url": "/media/lugares/parque-los-ficus.webp",
+      "titulo": "Parque Los Ficus · render de la maqueta 3D (proyecto ficticio)",
       "ancho": 800,
       "alto": 500
     },
-    "parque-las-dunas": {
-      "url": "/media/lugares/parque-las-dunas.webp",
-      "titulo": "Parque Las Dunas · render de la maqueta 3D (proyecto ficticio)",
+    "parque-las-jacarandas": {
+      "url": "/media/lugares/parque-las-jacarandas.webp",
+      "titulo": "Parque Las Jacarandas · render de la maqueta 3D (proyecto ficticio)",
       "ancho": 800,
       "alto": 500
     },
     "club": {
       "url": "/media/lugares/club.webp",
-      "titulo": "Club Arenisca · render de la maqueta 3D (proyecto ficticio)",
+      "titulo": "Club Verdal · render de la maqueta 3D (proyecto ficticio)",
       "ancho": 800,
       "alto": 500
     },

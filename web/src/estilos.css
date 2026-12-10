@@ -1,12 +1,12 @@
 /* Base y portada. La app (mapa, panel, ficha) tiene su hoja aparte: app.css, que llega con la app.
    Las variables --marca-* y --fuente-* las define la pieza marca en src/marca/marca.css; aquí van solo de respaldo. */
 :root {
-  --marca-primario: #c2733f;
-  --marca-primario-oscuro: #8a4a26;
+  --marca-primario: #1f6b57;
+  --marca-primario-oscuro: #134a3c;
   --marca-acento: #ef7d2d;
   --marca-tinta: #1f2a26;
   --marca-tinta-suave: #5b6862;
-  --marca-fondo: #f7f3ec;
+  --marca-fondo: #f4f4ef;
   --marca-superficie: #ffffff;
   --marca-superficie-oscura: #18231e;
   --fuente-titulos: "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif;

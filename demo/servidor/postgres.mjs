@@ -20,8 +20,8 @@ const SEMILLA_MINIMA = fileURLToPath(new URL('./semilla-minima.json', import.met
 /** Usuario ficticio, solo para la demo local (el emulador de Auth vive en supabase-local.mjs). */
 export const USUARIO_DEMO = {
   id: '00000000-0000-4000-8000-00000000a001',
-  correo: 'asesora@arenisca.demo',
-  clave: 'brisas-demo',
+  correo: 'asesora@verdal.demo',
+  clave: 'verdal-demo',
 };
 
 // Como en db/apoyo: bigint y numeric llegan como número de JS.

@@ -70,7 +70,7 @@ test('la carpeta se sirve como estáticos y cabe en el plan gratis de Pages', as
   for (const { id } of plano.lotes) {
     assert.ok((await (await abrir(`/lote/${id}/`)).text()).includes(`/#lote=${id}`), id);
   }
-  for (const ruta of ['/api/mapa/brisas-de-arenisca', '/api/medios/brisas-de-arenisca', '/api/visitas', '/admin/inexistente/']) {
+  for (const ruta of ['/api/mapa/ciudad-verdal', '/api/medios/ciudad-verdal', '/api/visitas', '/admin/inexistente/']) {
     assert.equal(await servir(request(ruta)), null, ruta);
   }
 });

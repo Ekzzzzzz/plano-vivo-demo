@@ -2,7 +2,7 @@
 
 [Español](README.md) · **English** · [简体中文](README.zh.md) · [Português](README.pt.md)
 
-A live lot map for real estate developments. This **public demo** features a **fictional** developer, “Arenisca Inmobiliaria,” and its development, “Brisas de Arenisca.” The land shown on the map, the prices and the people are all fictional.
+A live lot map for real estate developments. This **public demo** features a **fictional** developer, “Verdal Inmobiliaria,” and its development, “Ciudad Verdal.” The land shown on the map, the prices and the people are all fictional.
 
 | Home page | Map and lot details | 3D model | Sales dashboard |
 |---|---|---|---|
@@ -14,8 +14,8 @@ More screenshots for mobile and desktop at 2× are in [`docs/capturas/`](docs/ca
 
 - **Live lot map** with availability (available, reserved, sold), status counts, filters for price, area, corner lots and park-facing lots, search by block and lot, points of interest and development phases.
 - **Lot details** with a dimensioned drawing, the price and the price per m². The **payment calculator** uses down-payment and term sliders to update the monthly payment instantly. **Share** creates a direct link to the lot.
-- **3D model** set on the terrain of a coastal desert, with raised blocks and lots, parks with trees, a square, a gated entrance, hills and a camera flyover. It loads on demand.
-- **Surroundings made for the demo**, in the map, the 3D model and the home page: a valley with farm fields, irrigation canals and tree rows, the highway, the access road to the entrance, dirt tracks, farmhouses, a reservoir and huarango trees. All generated in code, with no satellite imagery.
+- **3D model** styled like an architect’s scale model: raised blocks and lots, streets with sidewalks and tree-lined medians, parks full of trees, a square, a gated entrance, community facilities, side lighting with shadows, sky and hills in the background, and a camera flyover. It loads on demand.
+- **Surroundings made for the demo**, in the map, the 3D model and the home page: the development sits on the edge of a growing city, with residential neighborhoods, tree-lined avenues, shops, a school, parks and water with green banks, and hills in the background. All generated in code, with no satellite imagery.
 - **Book a visit** from the lot details.
 - **Sales dashboard** with sign-in, status and price editing, Excel import with row-by-row validation and preview, image uploads and visit requests. The public map reflects changes within seconds.
 
@@ -44,7 +44,7 @@ Use Node 24, Python 3.14 and Google Chrome (for measurements and screenshots).
 
 ```sh
 npm ci
-npm run demo            # Site at http://localhost:8080 · dashboard at /admin/ (demo sign-in: asesora@arenisca.demo / brisas-demo)
+npm run demo            # Site at http://localhost:8080 · dashboard at /admin/ (demo sign-in: asesora@verdal.demo / verdal-demo)
 npm test                # Run all tests
 npm run demo:medir      # Measure how long a dashboard update takes to appear on the public map (docs/medicion-actualizacion.md)
 npm run demo:capturas   # Open the site and dashboard and save 2× screenshots to docs/capturas/

@@ -46,7 +46,7 @@ test('decimalExcel reduce el ruido de serialización como Decimal de Python', ()
 });
 
 const exportacion = {
-  proyecto: 'brisas-de-arenisca',
+  proyecto: 'ciudad-verdal',
   exportado_en: '2026-12-09T15:00:00.123+00:00',
   filas: [
     { codigo: 'S1-A-1', estado: 'disponible', area_m2: 128.5, precio_contado: 48800, nota: null, revision_vista: 0,

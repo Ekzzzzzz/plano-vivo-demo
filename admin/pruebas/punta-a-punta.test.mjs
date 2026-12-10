@@ -13,7 +13,7 @@ import { ErrorDatos } from '../src/datos/tipos.ts';
 import { escribirXlsx, filasDePlantilla } from '../src/excel/escribir-xlsx.ts';
 import { marcas, validarArchivo } from '../src/excel/importar.ts';
 
-const PROYECTO = 'brisas-de-arenisca';
+const PROYECTO = 'ciudad-verdal';
 // WebP de 1 × 1 px (sin pérdida), hecho a mano para la prueba.
 const WEBP = Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64');
 
