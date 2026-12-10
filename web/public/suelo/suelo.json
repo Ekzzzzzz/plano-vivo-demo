@@ -1,7 +1,7 @@
 {
-  "v": 2,
+  "v": 3,
   "tipo": "teselas",
-  "url": "/suelo/{z}/{x}/{y}.webp",
+  "url": "/suelo/{z}/{x}/{y}.webp?v=3",
   "pixeles": 512,
   "tileSize": 256,
   "minzoom": 10,
@@ -99,7 +99,15 @@
         16,
         41
       ]
-    }
+    },
+    "valle": {
+      "portico": [
+        -119.6777319107227,
+        -328.68121500002945
+      ],
+      "rumbo": 20
+    },
+    "base": "/suelo/base/{z}/{x}/{y}.webp"
   },
   "fondo": "#ddcdb0",
   "atribucion": "Fondo propio sobre relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus 2014-2018 (UE y ESA)",
@@ -113,13 +121,14 @@
     "16": 42
   },
   "peso_bytes": {
-    "10": 53928,
-    "11": 93342,
-    "12": 202612,
-    "13": 486766,
-    "14": 550474,
-    "15": 1094256,
-    "16": 869924
+    "10": 53130,
+    "11": 94074,
+    "12": 204406,
+    "13": 497082,
+    "14": 571194,
+    "15": 1124516,
+    "16": 942092
   },
-  "peso_total_bytes": 3351302
+  "peso_bases_bytes": 787116,
+  "peso_total_bytes": 4273610
 }

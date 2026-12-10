@@ -16,9 +16,12 @@
   },
   "scripts": {
     "build": "npm run build -w web && npm run build -w admin",
+    "build:pages": "node demo/build-pages.mjs",
+    "test:pages": "node --test --test-isolation=none pruebas/pages.mjs",
+    "test:pages:e2e": "node pruebas/pages-e2e.mjs",
     "demo": "node demo/servidor/iniciar.mjs",
     "demo:medir": "node demo/medir-actualizacion.mjs",
     "demo:capturas": "node demo/capturas.mjs",
-    "test": "npm run build && node --test \"pruebas/*.test.mjs\" && npm run prueba --workspaces --if-present"
+    "test": "npm run build && node --test \"pruebas/*.test.mjs\" && npm run prueba --workspaces --if-present && npm run test:pages"
   }
 }

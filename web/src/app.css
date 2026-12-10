@@ -114,6 +114,7 @@ input[type="range"]:disabled { opacity: 0.4; }
 .ficha .icono { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ficha-titulo { margin: 0 0 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #a9b8af; }
 .ficha-dibujo { padding: 12px 12px 6px; border-radius: 14px; border: 1px dashed rgba(255, 255, 255, 0.22); margin-bottom: 14px; }
+.ficha-fotos img { max-height: 240px; object-fit: contain; border-radius: 12px; margin-bottom: 12px; }
 .dibujo { width: 100%; height: auto; }
 .dibujo text { font: 600 12px var(--fuente-texto); fill: #d8e2dc; }
 .dibujo text.frente { fill: #fff; font-weight: 700; }
@@ -222,6 +223,8 @@ input[type="range"]:disabled { opacity: 0.4; }
 .visita-form h2 { font-family: var(--fuente-titulos); font-size: 1.7rem; margin: 0; }
 .visita-form .pequeno { margin: -6px 0 4px; }
 .visita-form .panel-titulo { margin: 0; }
+.visita-form output:empty { display: none; }
+.visita-form output { margin-top: -8px; font-size: 0.82rem; color: var(--marca-tinta-suave); font-weight: 500; }
 .visita-form label { display: grid; gap: 5px; font-size: 0.88rem; font-weight: 650; }
 .visita-form input, .visita-form textarea {
   font: inherit; font-size: 16px; font-weight: 400; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(31, 42, 38, 0.22); background: var(--marca-fondo); color: var(--marca-tinta); width: 100%;
@@ -247,8 +250,8 @@ input[type="range"]:disabled { opacity: 0.4; }
   .app:not(.panel-abierto) .panel-cuerpo, .app:not(.panel-abierto) .panel-cabeza { display: none; }
   .asa { display: block; width: 100%; height: 26px; border: 0; background: none; cursor: pointer; position: relative; flex: none; }
   .asa::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; border-radius: 3px; background: rgba(31, 42, 38, 0.25); transform: translateX(-50%); }
-  .asa::after { content: "Filtros y lugares"; position: absolute; right: 0; top: 4px; font-size: 0.78rem; font-weight: 700; color: var(--marca-primario-oscuro); }
-  .app.panel-abierto .asa::after { content: "Cerrar"; }
+  .asa::after { content: attr(data-abrir); position: absolute; right: 0; top: 4px; font-size: 0.78rem; font-weight: 700; color: var(--marca-primario-oscuro); }
+  .app.panel-abierto .asa::after { content: attr(data-cerrar); }
   .panel-cabeza h2 { font-size: 1.3rem; }
   .conteos { margin-bottom: 8px; }
   .conteos li { padding: 8px 10px; }
@@ -264,6 +267,13 @@ input[type="range"]:disabled { opacity: 0.4; }
   .maplibregl-ctrl-bottom-right { bottom: var(--hoja); }
   .app.con-ficha .maplibregl-ctrl-bottom-right { display: none; }
   .lugar-tarjeta { width: 220px; }
+}
+@media (max-width: 560px) {
+  .barra { display: grid; grid-template-columns: auto 1fr auto; }
+  .vistas { justify-self: start; }
+  .barra .idioma { grid-column: 3; grid-row: 1; }
+  .buscar { grid-column: 1 / -1; width: 100%; }
+  .controles { top: calc(var(--hueco) + 106px); }
 }
 @media (max-width: 380px) {
   .vistas button { padding: 0 9px; }

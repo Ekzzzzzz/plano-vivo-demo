@@ -50,7 +50,7 @@ h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.08; letter-spacing: -0.015em; }
   :root { --franja: 40px; }
   .aviso-demo { white-space: normal; font-size: 0.72rem; letter-spacing: 0; padding: 0 14px; }
   .aviso-demo::before { display: none; }
-  .aviso-demo span { max-width: 22rem; text-align: center; text-wrap: balance; }
+  .aviso-demo > span { max-width: 22rem; text-align: center; text-wrap: balance; }
 }
 
 /* --- botones --- */
@@ -84,6 +84,14 @@ h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.08; letter-spacing: -0.015em; }
 .menu { margin-left: auto; display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); font-weight: 600; font-size: 0.95rem; }
 .menu a { text-decoration: none; opacity: 0.9; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
 .menu a:hover { opacity: 1; border-color: currentColor; }
+.idioma {
+  flex: none; min-height: 44px; max-width: 100%; padding: 0 8px; border: 1px solid currentColor;
+  border-radius: 12px; background: var(--marca-superficie-oscura); color: #fff; font: inherit; font-size: 0.88rem; cursor: pointer;
+}
+@media (max-width: 560px) {
+  .cabecera { justify-content: space-between; }
+  .cabecera .menu { display: none; }
+}
 
 /* --- hero --- */
 .hero {
@@ -95,7 +103,7 @@ h1, h2, h3 { margin: 0 0 0.5rem; line-height: 1.08; letter-spacing: -0.015em; }
 .hero-foto { background: #cfc6b6; }
 /* la foto de portada es un render de la maqueta 3D (demo/marca/renders.mjs): se dice encima del velo */
 .hero:has(.hero-foto) .hero-velo::after {
-  content: "Render de la maqueta 3D · proyecto ficticio";
+  content: attr(data-leyenda);
   position: absolute; right: clamp(12px, 3vw, 28px); bottom: 7px;
   font-size: 0.7rem; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.8); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }

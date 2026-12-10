@@ -1,9 +1,11 @@
 // El fondo de la vista Mapa más allá de las teselas guardadas (zoom 17 en adelante, o fuera de la zona de un zoom):
 // amplía la tesela guardada más cercana y le pinta el detalle fino que una foto aérea tendría a esa escala: tono a
 // muchas escalas, piedras con su luz y su sombra, rizos de arena, el rayado de la plataforma nivelada y grano.
-// Todo anclado al terreno (metros locales): no hay costuras entre teselas ni un patrón que se note repetido, y no se
-// descarga nada. La tesela se calcula aquí, en un hilo aparte, y vuelve como ImageBitmap.
+// Todo anclado al terreno (metros locales): no hay costuras entre teselas ni un patrón que se note repetido, y las bases
+// limpias se reutilizan entre acercamientos. La tesela se calcula aquí, en un hilo aparte, y vuelve como ImageBitmap.
 // Lo que comparte con demo/marca/suelo.py (el hash, la bicúbica, la grava y la plataforma) tiene que calzar con él.
+import { crearValle, type Valle } from "../../demo/generar/valle";
+import { pintarValle } from "../../demo/generar/aereo";
 import type { ConfigSuelo } from "./suelo";
 
 interface Pedido { tipo: "tesela"; id: number; z: number; x: number; y: number }
@@ -15,6 +17,7 @@ const hilo = self as unknown as {
 };
 
 let C: ConfigSuelo | null = null;
+let valle: Valle | null = null;
 const cola: Pedido[] = [];
 const cancelados = new Set<number>();
 let ocupado = false;
@@ -23,7 +26,10 @@ const partes: number[][] = [];
 
 hilo.onmessage = (e) => {
   const m = e.data;
-  if (m.tipo === "config") C = m.config;
+  if (m.tipo === "config") {
+    C = m.config;
+    valle = C.detalle.valle ? crearValle(C.detalle.valle) : null;
+  }
   else if (m.tipo === "cancelar") cancelados.add(m.id);
   else { cola.push(m); void atender(); }
 };
@@ -118,7 +124,7 @@ function guardada(z: number, x: number, y: number): Promise<ImageBitmap> {
   let p = memoria.get(clave);
   if (p) { memoria.delete(clave); memoria.set(clave, p); return p; }
   p = (async () => {
-    const url = new URL(C!.url.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)), location.href).href;
+    const url = new URL((C!.detalle.base ?? C!.url).replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)), location.href).href;
     const r = await fetch(url);
     if (!r.ok) throw new Error(`tesela ${clave}: ${r.status}`);
     const blob = await r.blob();
@@ -169,7 +175,7 @@ async function pintar(z: number, x: number, y: number): Promise<ImageBitmap> {
   const g2 = lienzo.getContext("2d", { willReadFrequently: true })!;
   g2.imageSmoothingEnabled = true;
   g2.imageSmoothingQuality = "high";
-  const lado = N / esc;
+  const lado = fuente.width / esc;
   g2.drawImage(fuente, (x - ax * esc) * lado, (y - ay * esc) * lado, lado, lado, 0, 0, N, N);
   const img = g2.getImageData(0, 0, N, N);
   const px = img.data;
@@ -305,6 +311,9 @@ async function pintar(z: number, x: number, y: number): Promise<ImageBitmap> {
     }
   }
   const tD = performance.now();
+  if (valle) {
+    pintarValle(px, { w: N, h: N, oeste: xm(-0.5), norte: ym(-0.5), dx: pxm, dy: (ym(-0.5) - ym(N - 0.5)) / N }, valle);
+  }
   g2.putImageData(img, 0, 0);
   const bmp = await createImageBitmap(lienzo);
   partes.push([tA - t00, tB - tA, tC - tB, tD - tC, performance.now() - tD]);

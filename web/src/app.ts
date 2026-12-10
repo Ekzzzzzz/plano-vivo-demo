@@ -3,11 +3,12 @@
 import "./app.css";
 import { ESTADO } from "./colores";
 import { Ficha, muestra } from "./ficha";
-import { buscarLotes, escapar, hace, nombreLote, num, soles } from "./formato";
+import { buscarLotes, escapar, hace, fechaCorta, nombreEtapa, nombreLote, num, soles } from "./formato";
 import { vistaGeneral, type Vista } from "./geo";
+import { contar, estadoLote, t } from "./textos/catalogo";
 import { Previa } from "./previa";
 import type { LotePlano, Plano } from "./tipos";
-import { conteo, type Cambio, type Vivo } from "./vivo";
+import { agendarVisita, conteo, type Cambio, type Vivo } from "./vivo";
 import type { Mapa } from "./mapa";
 
 type VistaApp = "mapa" | "3d";
@@ -21,7 +22,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     $("cargando").hidden = !texto;
     if (texto) $("cargando-texto").textContent = texto;
   };
-  cargando("Cargando el plano…");
+  cargando(t("cargandoPlano"));
   const r = await fetch("/datos/plano.json");
   if (!r.ok) throw new Error(`plano.json: ${r.status}`);
   const plano = (await r.json()) as Plano;
@@ -54,11 +55,21 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     agendar: (l) => agendar(l),
   });
 
+  function metadatos(lote?: LotePlano): void {
+    const titulo = lote ? t("tituloLote", { lote: nombreLote(lote), proyecto: plano.nombre }) : t("tituloPortada");
+    const desc = lote ? t("descripcionLote", { area: num(lote.area_m2), proyecto: plano.nombre }) : t("descripcionPortada");
+    document.title = titulo;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", desc);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", titulo);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", lote ? desc : t("descripcionSocial"));
+  }
+
   function abrir(id: string, volar = true): void {
     const l = porId.get(id);
     if (!l) return;
     elegido = id;
     ficha.mostrar(l);
+    metadatos(l);
     app.classList.add("con-ficha");
     app.classList.remove("panel-abierto");
     $("asa").setAttribute("aria-expanded", "false");
@@ -71,6 +82,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
   function cerrar(): void {
     elegido = null;
     ficha.ocultar();
+    metadatos();
     app.classList.remove("con-ficha");
     previa?.marcar(null);
     mapa?.marcar(null);
@@ -113,7 +125,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     vistaActual = v;
     for (const b of app.querySelectorAll<HTMLButtonElement>(".vistas button")) b.setAttribute("aria-pressed", String(b.dataset.vista === v));
     if (v === "3d") {
-      cargando("Cargando la maqueta 3D…");
+      cargando(t("cargando3d"));
       try {
         const m = await conMapa();
         await m.listo;
@@ -124,7 +136,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
         await promesa;
       } catch (error) {
         console.error(error);
-        cargando("No se pudo abrir la maqueta 3D en este equipo.");
+        cargando(t("error3d"));
         setTimeout(() => cargando(null), 3500);
       }
     } else {
@@ -159,8 +171,8 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     const tope = Number(fPrecio.value) >= Number(fPrecio.max) ? Infinity : Number(fPrecio.value);
     filtros.precioMax = tope;
     filtros.areaMin = Number(fArea.value) <= Number(fArea.min) ? 0 : Number(fArea.value);
-    $("f-precio-v").textContent = Number.isFinite(tope) ? soles(tope) : "Todos";
-    $("f-area-v").textContent = filtros.areaMin ? `${num(filtros.areaMin)} m²` : "Todas";
+    $("f-precio-v").textContent = Number.isFinite(tope) ? soles(tope) : t("todoPrecio");
+    $("f-area-v").textContent = filtros.areaMin ? `${num(filtros.areaMin)} m²` : t("todaArea");
     for (const r of [fPrecio, fArea]) {
       const k = (Number(r.value) - Number(r.min)) / Math.max(1, Number(r.max) - Number(r.min));
       r.style.setProperty("--avance", `${k * 100}%`);
@@ -183,8 +195,8 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
       else if (activo) apagados.add(l.id);
     }
     $("resultado").innerHTML = activo
-      ? `<b>${n}</b> ${n === 1 ? "lote disponible cumple" : "lotes disponibles cumplen"} tu búsqueda <button type="button" class="enlace" id="limpiar">Limpiar</button>`
-      : `<b>${n}</b> lotes disponibles`;
+      ? `${escapar(contar(n, "filtroUno", "filtroOtros"))} <button type="button" class="enlace" id="limpiar">${t("limpiar")}</button>`
+      : escapar(contar(n, "resultadoUno", "resultadoOtros"));
     previa?.apagar(apagados);
     mapa?.apagar(apagados);
   }
@@ -192,19 +204,23 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
   function pintarConteos(): void {
     const c = conteo(vivo.mapa);
     $("conteos").innerHTML = (Object.keys(ESTADO) as (keyof typeof ESTADO)[])
-      .map((e) => `<li>${muestra(e)}<span>${ESTADO[e].plural}</span><b>${c[e]}</b></li>`).join("");
+      .map((e) => `<li>${muestra(e)}<span>${estadoLote(e, true)}</span><b>${num(c[e], 0)}</b></li>`).join("");
   }
 
   function pintarEnVivo(): void {
-    const t = $("en-vivo-texto");
+    const texto = $("en-vivo-texto");
     const el = $("en-vivo");
-    if (!vivo.mapa) { t.textContent = "Conectando…"; return; }
+    if (import.meta.env.MODE === "pages") {
+      texto.textContent = t("modoNavegador");
+      return;
+    }
+    if (!vivo.mapa) { texto.textContent = t("conectando"); return; }
     if (vivo.origen === "api") {
       el.classList.remove("sin-conexion");
-      t.textContent = `En vivo · actualizado ${hace(Date.now() - vivo.ultimaRespuesta)}`;
+      texto.textContent = t("actualizacion", { tiempo: hace(Date.now() - vivo.ultimaRespuesta) });
     } else {
       el.classList.add("sin-conexion");
-      t.textContent = "Copia del sitio · sin conexión en vivo";
+      texto.textContent = t("copia");
     }
   }
   setInterval(pintarEnVivo, 1000);
@@ -251,7 +267,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
   $("lista-lugares").innerHTML = plano.lugares.map((l) => `<button type="button" class="fila-boton" data-lugar="${escapar(l.id)}"><span class="lugar-icono lugar-${escapar(l.tipo)}" aria-hidden="true"></span>${escapar(l.nombre)}</button>`).join("");
   $("lista-etapas").innerHTML = plano.etapas.map((e) => {
     const lotes = plano.lotes.filter((l) => l.sector === e.id).length;
-    return `<button type="button" class="fila-boton" data-etapa="${escapar(e.id)}"><span>${escapar(e.nombre)}</span><small>${lotes} lotes</small></button>`;
+    return `<button type="button" class="fila-boton" data-etapa="${escapar(e.id)}"><span>${escapar(nombreEtapa(e.id, e.nombre))}</span><small>${escapar(contar(lotes, "loteUno", "loteOtros"))}</small></button>`;
   }).join("");
 
   // hoja del celular: el asa la abre y la cierra
@@ -273,8 +289,9 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     e.preventDefault();
     const hallados = buscarLotes(buscar.value, plano.lotes);
     buscar.setCustomValidity(
-      hallados.length > 1 ? `¿${hallados.map((l) => `${nombreLote(l)} (${plano.etapas.find((x) => x.id === l.sector)?.nombre ?? l.sector})`).join(" o ")}?`
-      : hallados.length ? "" : "No encontramos ese lote. Prueba así: Mz A lote 7");
+      hallados.length > 1 ? t("variosResultados", { lotes: hallados.map((l) =>
+        `${nombreLote(l)} (${nombreEtapa(l.sector, plano.etapas.find((x) => x.id === l.sector)?.nombre)})`).join(" / ") })
+      : hallados.length ? "" : t("sinResultados", { ejemplo: t("ejemploBusqueda") }));
     buscar.reportValidity();
     if (hallados.length === 1) { abrir(hallados[0]!.id); buscar.blur(); }
   });
@@ -313,10 +330,14 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     const fecha = form.elements.namedItem("fecha") as HTMLInputElement;
     fecha.min = iso(manana);
     if (!fecha.value) fecha.value = iso(manana);
+    $("visita-fecha").textContent = fechaCorta(fecha.value);
     $<HTMLButtonElement>("visita-enviar").disabled = false;
-    $<HTMLButtonElement>("visita-enviar").textContent = "Agendar visita";
+    $<HTMLButtonElement>("visita-enviar").textContent = t("visita");
     dialogo.showModal();
   }
+  $<HTMLInputElement>("visita-dia").addEventListener("input", (e) => {
+    $("visita-fecha").textContent = fechaCorta((e.target as HTMLInputElement).value);
+  });
   $("visita-cerrar").addEventListener("click", () => dialogo.close());
   dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
   form.addEventListener("submit", async (e) => {
@@ -324,8 +345,8 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     const estado = $("visita-estado");
     if (!form.checkValidity()) {
       estado.className = "visita-estado error";
-      estado.textContent = "Completa tu nombre, un teléfono o correo y la fecha.";
-      form.reportValidity();
+      estado.textContent = t("visitaIncompleta");
+      form.querySelector<HTMLElement>(":invalid")?.focus();
       return;
     }
     const datos = new FormData(form);
@@ -336,28 +357,29 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
     };
     const boton = $<HTMLButtonElement>("visita-enviar");
     boton.disabled = true;
-    boton.textContent = "Enviando…";
+    boton.textContent = t("enviando");
     estado.className = "visita-estado";
     estado.textContent = "";
     try {
-      const r = await fetch("/api/visitas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
-      const j = (await r.json().catch(() => ({}))) as { id?: string | number; error?: string };
-      if (r.status !== 201) throw new Error(j.error ? `${j.error} (${r.status})` : `error ${r.status}`);
+      const j = await agendarVisita(cuerpo);
       estado.className = "visita-estado ok";
-      estado.innerHTML = `<b>¡Visita agendada!</b> Código ${escapar(j.id ?? "")}. En un proyecto real, la inmobiliaria te escribiría para confirmar; aquí es solo una demostración.`;
-      boton.textContent = "Listo";
+      const codigo = typeof j.id === "number" ? num(j.id, 0) : j.id ?? "";
+      estado.innerHTML = `<b>${t("visitaAgendada")}</b> ${escapar(t("visitaConfirmacion", { codigo }))}`;
+      boton.textContent = t("listo");
       form.reset();
-    } catch (error) {
+      $("visita-fecha").textContent = "";
+    } catch {
       estado.className = "visita-estado error";
-      estado.textContent = `No se pudo agendar la visita (${(error as Error).message}). Revisa tu conexión e inténtalo otra vez; tus datos siguen aquí.`;
+      estado.textContent = t("visitaError");
       boton.disabled = false;
-      boton.textContent = "Reintentar";
+      boton.textContent = t("reintentar");
     }
   });
 
   // --- en vivo ---
   vivo.addEventListener("cambio", (e) => {
     const c = (e as CustomEvent<Cambio>).detail;
+    if (import.meta.env.MODE === "pages" && c.tipo === "medios" && elegido) ficha.refrescar();
     if (c.tipo !== "mapa") return;
     pintarConteos();
     pintarEnVivo();
@@ -390,6 +412,7 @@ export async function iniciar(o: { vivo: Vivo; alSalir: () => void; lugar: () =>
       void ponerVista(v);
     },
     ocultar() {
+      metadatos();
       $("visita") && (dialogo.open ? dialogo.close() : undefined);
     },
   };

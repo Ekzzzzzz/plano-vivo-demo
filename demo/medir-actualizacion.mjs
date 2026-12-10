@@ -100,8 +100,9 @@ try {
     const r = await datos.guardarLote(PROYECTO, l.codigo, l.revision, { precio_contado: nuevo });
     const tc = Date.now();
     if (r.conflicto) throw new Error(`Conflicto inesperado en ${l.codigo}`);
-    const visible = `S/ ${nuevo.toLocaleString('en-US').replace(/,/g, ' ')}`;
-    const t1 = await verEnLaPagina(`window.planoVivo.precio(${JSON.stringify(l.codigo)}) === ${nuevo} && ${fichaDice(visible)}`);
+    // el separador de miles depende del idioma (es-PE: "S/ 50,600"); se compara sin separadores
+    const precioVisible = `document.getElementById("ficha").textContent.replace(/[\\s,.]/g, "").includes("S/${nuevo}")`;
+    const t1 = await verEnLaPagina(`window.planoVivo.precio(${JSON.stringify(l.codigo)}) === ${nuevo} && ${precioVisible}`);
     medidas.precio.push(t1 - t0);
     desdeConfirmado.precio.push(t1 - tc);
     registro(`precio ${l.codigo}: ${seg(t1 - t0)} s`);

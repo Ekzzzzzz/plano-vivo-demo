@@ -9,12 +9,11 @@ las teselas encajan sin costuras y cada zoom muestra lo mismo que el anterior, c
 
 Las teselas son de 512 px y el mapa las declara de 256: a 2× de densidad se ven píxel a píxel. Se guardan hasta el
 zoom 16 (1,16 m/px) en zonas que se achican al acercarse (ver PIRAMIDE). Desde el zoom 17 las pinta el navegador
-(web/src/suelo-detalle.worker.ts): amplía la tesela 16 y le suma el grano fino (piedras, rizos de arena, surcos y
-el rayado de la plataforma). Por eso al acercarse a un lote no se baja nada más y el detalle es nítido a cualquier
-zoom. El campo de grava (dónde hay piedras) es el mismo aquí y en el navegador: mismo hash, misma interpolación.
+(web/src/suelo-detalle.worker.ts): amplía una base de tierra limpia de 256 px, añade piedras, rizos y surcos, y pinta
+el valle en metros a la resolución de salida. El campo de grava (dónde hay piedras) es el mismo aquí y en el navegador: mismo hash, misma interpolación.
 
-Solo usa la biblioteca estándar y Pillow. Uso: python3 demo/marca/suelo.py"""
-import json, math, random, shutil, sys, time
+Usa Pillow y el pintor compartido con el navegador (Node 24). Uso: python3 demo/marca/suelo.py"""
+import json, math, random, shutil, subprocess, sys, time
 from PIL import Image, ImageMath
 from comun import LUGAR, RAIZ, Dem, aplanar, suavizado
 
@@ -361,6 +360,12 @@ def main():
                 p.unlink()
     SALIDA.mkdir(parents=True, exist_ok=True)
     rangos, pesos, cuantas = {}, {}, {}
+    # Para el detalle guardamos una base pequeña y limpia. Así no queda un borde borroso
+    # debajo de una carretera, un cultivo o una copa cuando el worker los vuelve a pintar.
+    base_url = "/suelo/base/{z}/{x}/{y}.webp"
+    lng, lat = PLAN["portico"]["c"]
+    valle = {"portico": [(lng - clon) * KX, (lat - clat) * KY], "rumbo": PLAN["rumbo"]}
+    peso_bases = 0
 
     def bloques(z, medio):
         x0, y0, x1, y1 = rango(z, medio)
@@ -382,11 +387,21 @@ def main():
         for bl in bloques(z, medio):
             bx, by, nx, ny = bl.tx, bl.ty, bl.nx, bl.ny
             im = pintar(bl, paso)
+            ventana = {"w": bl.W, "h": bl.H, "oeste": bl.ex, "norte": bl.ey, "dx": bl.ax, "dy": -bl.ay}
+            pintado = subprocess.run(
+                ["node", str(RAIZ / "demo/generar/pintar-valle.mjs"), json.dumps(ventana), json.dumps(valle)],
+                input=im.convert("RGBA").tobytes(), stdout=subprocess.PIPE, check=True)
+            valle_im = Image.frombytes("RGBA", im.size, pintado.stdout).convert("RGB")
             for i in range(nx):
                 for j in range(ny):
                     ruta = SALIDA / str(z) / str(bx + i) / f"{by + j}.webp"
                     ruta.parent.mkdir(parents=True, exist_ok=True)
-                    im.crop((i * PX, j * PX, (i + 1) * PX, (j + 1) * PX)).save(ruta, "WEBP", quality=calidad, method=6)
+                    caja = (i * PX, j * PX, (i + 1) * PX, (j + 1) * PX)
+                    valle_im.crop(caja).save(ruta, "WEBP", quality=calidad, method=6)
+                    base = SALIDA / "base" / ruta.relative_to(SALIDA)
+                    base.parent.mkdir(parents=True, exist_ok=True)
+                    im.crop(caja).resize((256, 256), Image.Resampling.LANCZOS).save(base, "WEBP", quality=62, method=6)
+                    peso_bases += base.stat().st_size
                     total += ruta.stat().st_size
                     n += 1
         pesos[str(z)], cuantas[str(z)] = total, n
@@ -396,9 +411,9 @@ def main():
     z0, m0 = PIRAMIDE[0][0], PIRAMIDE[0][1]
     dlon, dlat = m0 / KX, m0 / KY
     datos = {
-        "v": 2,
+        "v": 3,
         "tipo": "teselas",
-        "url": "/suelo/{z}/{x}/{y}.webp",
+        "url": "/suelo/{z}/{x}/{y}.webp?v=3",
         "pixeles": PX,
         "tileSize": 256,
         "minzoom": z0,
@@ -408,13 +423,15 @@ def main():
         "bounds": [round(clon - dlon, 6), round(clat - dlat, 6), round(clon + dlon, 6), round(clat + dlat, 6)],
         "detalle": {
             "centro": [clon, clat], "kx": KX, "ky": KY, "grava": GRAVA, "plataforma": PLATAFORMA,
+            "valle": valle, "base": base_url,
         },
         "fondo": "#ddcdb0",
         # corta, para que no tape el mapa; el texto completo de la licencia está en CREDITOS.md
         "atribucion": "Fondo propio sobre relieve Copernicus WorldDEM-30 © DLR e.V. 2010-2014 y © Airbus 2014-2018 (UE y ESA)",
         "teselas": cuantas,
         "peso_bytes": pesos,
-        "peso_total_bytes": sum(pesos.values()),
+        "peso_bases_bytes": peso_bases,
+        "peso_total_bytes": sum(pesos.values()) + peso_bases,
     }
     (SALIDA / "suelo.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"total {sum(cuantas.values())} teselas, {datos['peso_total_bytes'] / 1024 / 1024:.2f} MB, {time.time() - inicio:.0f} s")

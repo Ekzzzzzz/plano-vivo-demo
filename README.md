@@ -1,6 +1,6 @@
 # plano-vivo · demo
 
-> **EN:** Live lot map for real-estate projects. Buyers browse lots on their phone (available, reserved, sold), open a lot sheet with a live payment calculator, fly over a 3D model of the project and book a visit; the sales team updates lots from an admin panel or an Excel file, and the public map reflects it within seconds. Static site + edge functions + Postgres, no server to run. **Everything in this demo is fictional.**
+**Español** · [English](README.en.md) · [简体中文](README.zh.md) · [Português](README.pt.md)
 
 Mapa de lotes en vivo para proyectos inmobiliarios. Esta es la **demo pública** con una inmobiliaria **ficticia** ("Arenisca Inmobiliaria", proyecto "Brisas de Arenisca"): nada de lo que se ve es real, ni el terreno dibujado, ni los precios, ni las personas.
 
@@ -14,8 +14,15 @@ Más capturas (celular y escritorio, a 2×) en [`docs/capturas/`](docs/capturas/
 - **Mapa de lotes** con el estado en vivo (disponible, separado, vendido), conteos, filtros por precio, área, esquina y frente a parque, búsqueda por manzana y lote, lugares del proyecto y etapas.
 - **Ficha del lote** con el dibujo y sus medidas, precio y precio por m², y un **cotizador con deslizadores** (inicial y plazo) que calcula la cuota al instante. **Compartir** da un enlace directo al lote.
 - **Maqueta 3D** del proyecto sobre el relieve de una zona desértica de la costa (manzanas y lotes levantados, parques con árboles, plaza, pórtico, cerros y un vuelo de cámara). Se descarga solo si se pide.
+- **Alrededores creados para la demo**, en el Mapa, la Maqueta 3D y la portada: un valle con chacras, canales y filas de árboles, la carretera, el camino de acceso al pórtico, trochas, casas de chacra, un reservorio y huarangos. Todo generado por código, sin fotos satelitales.
 - **Agendar visita** desde la ficha.
 - **Panel de ventas:** entrar, cambiar estado y precio, importar un Excel con validación fila por fila y vista previa, subir imágenes y ver las visitas. El mapa público refleja el cambio en segundos.
+
+## Idiomas del sitio
+
+El sitio público abre en español. El selector recuerda el idioma en el navegador. Un enlace con `?lang=en`, `?lang=zh` o `?lang=pt` tiene prioridad. Las portadas y los enlaces de lote de cada idioma también tienen una ruta propia, por ejemplo `/en/` y `/en/lote/S1-A-7/`. Los precios se muestran en soles peruanos.
+
+Para agregar un idioma, copia `web/src/textos/idiomas/es.ts` a un archivo con el código del idioma y traduce sus valores. Indica el nombre que se verá en el selector y la configuración regional de `Intl`. El build descubre el archivo, y las pruebas comparan sus claves y parámetros con los del español.
 
 ## Cómo está hecho
 | Parte | Tecnología |
@@ -39,6 +46,10 @@ npm test                # todas las pruebas
 npm run demo:medir      # del panel al mapa público: cuánto tarda un cambio (docs/medicion-actualizacion.md)
 npm run demo:capturas   # recorre la web y el panel y guarda capturas a 2× en docs/capturas/
 ```
+
+## Demo en Cloudflare Pages
+
+`npm run build:pages` genera `dist/pages`. El panel de prueba guarda los cambios, las fotos y las visitas en el navegador de cada visitante. [Configuración y pruebas en Cloudflare Pages](docs/cloudflare-pages.md).
 
 ## Mediciones
 - **Del panel al mapa público** (local): [docs/medicion-actualizacion.md](docs/medicion-actualizacion.md).

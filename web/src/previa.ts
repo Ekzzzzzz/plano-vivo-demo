@@ -2,6 +2,8 @@
 // ya se puede tocar un lote y abrir su ficha. Usa la misma cámara que el mapa (geo.proyector), así el
 // relevo no salta. Vectorial: nítido en cualquier densidad de pantalla.
 import { COLOR, ESTADO } from "./colores";
+import { t } from "./textos/catalogo";
+import { escapar } from "./formato";
 import { mpp, proyector, type Vista } from "./geo";
 import type { Plano, Punto } from "./tipos";
 import type { Vivo } from "./vivo";
@@ -34,7 +36,7 @@ export class Previa {
       pl.plaza ? `<path d="${d(pl.plaza.poly)}" fill="${COLOR.plaza}"/>${pl.plaza.ovalo ? `<path d="${d(pl.plaza.ovalo)}" fill="${COLOR.pasto}"/>` : ""}` : "",
       `<g fill="${COLOR.arbol}" opacity=".8">${pl.arboles.map(([lng, lat, h]) => { const [x, y] = p([lng, lat]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(0.8, (h * 0.32) / m).toFixed(1)}"/>`; }).join("")}</g>`,
       `<g class="previa-lotes" stroke="${COLOR.borde}" stroke-width=".8">${pl.lotes.map((l) => `<path data-lote="${l.id}" d="${d(l.poly)}"/>`).join("")}</g>`,
-      `<g class="previa-mz">${pl.manzanas.map((z) => { const [x, y] = p(z.etiqueta); return `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">Mz ${z.id}</text>`; }).join("")}</g>`,
+      `<g class="previa-mz">${pl.manzanas.map((z) => { const [x, y] = p(z.etiqueta); return `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${escapar(t("manzana", { mz: z.id }))}</text>`; }).join("")}</g>`,
     ];
     this.el.innerHTML = `<svg width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}">${partes.join("")}</svg>`;
     this.svg = this.el.querySelector("svg");

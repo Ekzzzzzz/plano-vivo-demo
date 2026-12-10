@@ -3,8 +3,9 @@
 // Lo que la matriz `campos` oculta no se muestra (Vivo.lote ya lo deja en undefined).
 import { ESTADO } from "./colores";
 import { cotizar, inicialPorDefecto, pasosInicial } from "./cotizador";
-import { escapar, nombreLote, num, soles } from "./formato";
+import { escapar, nombreEtapa, nombreLote, num, porcentaje, soles } from "./formato";
 import { alinear, metros } from "./geo";
+import { contar, estadoLote, idioma, rutaInicio, t } from "./textos/catalogo";
 import type { LotePlano, LoteVivo, Plano, Punto } from "./tipos";
 import type { Vivo } from "./vivo";
 
@@ -78,14 +79,14 @@ export function dibujoLote(l: LotePlano, plano: Plano, estado: keyof typeof ESTA
     const nl = Math.hypot(nx, ny) || 1;
     nx /= nl; ny /= nl;
     const largo = `${num(s.largo)} m`;
-    const texto = i === frente ? `Frente ${largo}` : largo;
+    const texto = i === frente ? t("frente", { medida: largo }) : largo;
     const x = mx + nx * 16, y = my + ny * 16 + 4;
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle"${i === frente ? ' class="frente"' : ""}>${texto}</text>`;
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle"${i === frente ? ' class="frente"' : ""}>${escapar(texto)}</text>`;
   }).join("");
   const relleno = estado === "separado" ? "url(#fl-rayas)" : estado === "vendido" ? "url(#fl-puntos)" : estado ? ESTADO.disponible.color : "#5c6b63";
   const fp = P[frente]!, fq = P[(frente + 1) % n]!;
   const calleTexto = l.calle ? `<text x="${ANCHO / 2}" y="${Math.min(ALTO - 4, Math.max(fp[1], fq[1]) + 40)}" text-anchor="middle" class="calle">${escapar(l.calle)}</text>` : "";
-  return `<svg class="dibujo" viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="Dibujo del lote: ${lados.map((s) => `${num(s.largo)} m`).join(", ")}">
+  return `<svg class="dibujo" viewBox="0 0 ${ANCHO} ${ALTO}" role="img" aria-label="${escapar(t("dibujo", { lados: lados.map((s) => `${num(s.largo)} m`).join(" · ") }))}">
     <defs>
       <pattern id="fl-rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${ESTADO.separado.color}"/><rect x="2.5" width="2" height="7" fill="${ESTADO.separado.trama}"/></pattern>
       <pattern id="fl-puntos" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="${ESTADO.vendido.color}"/><circle cx="3.5" cy="3.5" r="1.3" fill="${ESTADO.vendido.trama}"/></pattern>
@@ -141,39 +142,42 @@ export class Ficha {
     const l = this.lote!;
     const v = this.o.vivo.lote(l.id);
     const plano = this.o.plano;
-    const etapa = plano.etapas.find((e) => e.id === l.sector)?.nombre ?? l.sector;
+    const etapa = nombreEtapa(l.sector, plano.etapas.find((e) => e.id === l.sector)?.nombre);
     const estado = v?.estado ?? null;
     // sin datos en vivo todavía: la geometría del plano; con datos, solo si la matriz deja ver el área
     const area = v ? v.area : this.o.vivo.mapa ? undefined : l.area_m2;
     const medidas = l.frente_m && l.fondo_m ? `${num(l.frente_m)} × ${num(l.fondo_m)} m` : null;
     const precio = v?.precio;
+    const fotos = import.meta.env.MODE === "pages" ? this.o.vivo.medios?.lotes[l.id] : undefined;
     const cifras = [
-      area !== undefined ? `<div><span>Área</span><b>${num(area)} m²</b></div>` : "",
-      medidas && area !== undefined ? `<div><span>Frente × fondo</span><b>${medidas}</b></div>` : "",
-      typeof precio === "number" && precio > 0 && area ? `<div><span>Precio por m²</span><b>${soles(precio / area)}</b></div>` : "",
+      area !== undefined ? `<div><span>${t("area")}</span><b>${num(area)} m²</b></div>` : "",
+      medidas && area !== undefined ? `<div><span>${t("frenteFondo")}</span><b>${medidas}</b></div>` : "",
+      typeof precio === "number" && precio > 0 && area ? `<div><span>${t("precioM2")}</span><b>${soles(precio / area)}</b></div>` : "",
     ].join("");
     const rasgos = [
-      l.esquina ? `<li>${icono("esquina")}Esquina</li>` : "",
-      l.frente_parque ? `<li>${icono("parque")}Frente a parque</li>` : "",
+      l.esquina ? `<li>${icono("esquina")}${t("esquina")}</li>` : "",
+      l.frente_parque ? `<li>${icono("parque")}${t("parque")}</li>` : "",
     ].join("");
-    const chip = estado ? `<span class="chip-estado chip-${estado}">${muestra(estado)}${ESTADO[estado].nombre}</span>` : `<span class="chip-estado">Sin publicar</span>`;
+    const chip = estado ? `<span class="chip-estado chip-${estado}">${muestra(estado)}${estadoLote(estado)}</span>` : `<span class="chip-estado">${t("sinPublicar")}</span>`;
     const scroll = this.el.scrollTop;
     this.el.innerHTML = `
-      <button type="button" class="cerrar js-cerrar" aria-label="Cerrar la ficha">×</button>
+      <button type="button" class="cerrar js-cerrar" aria-label="${t("cerrarFicha")}">×</button>
       <header class="ficha-cabeza">
-        <h3>${nombreLote(l)}</h3>
+        <h3>${escapar(nombreLote(l))}</h3>
         ${chip}
       </header>
       <p class="ficha-sub">${escapar(etapa)}${l.calle ? ` · ${escapar(l.calle)}` : ""}</p>
       ${cifras ? `<div class="ficha-cifras">${cifras}</div>` : ""}
       ${rasgos ? `<ul class="rasgos-lote">${rasgos}</ul>` : ""}
-      <div class="ficha-dibujo"><p class="ficha-titulo">${area !== undefined ? "Dimensiones referenciales" : "Ubicación del lote"}</p>${dibujoLote(l, plano, estado, area !== undefined)}</div>
+      ${fotos?.length ? `<div class="ficha-fotos">${fotos.map(f =>
+        `<img src="${escapar(f.url)}" alt="${escapar(f.titulo ?? "")}" loading="lazy" decoding="async" />`).join("")}</div>` : ""}
+      <div class="ficha-dibujo"><p class="ficha-titulo">${area !== undefined ? t("dimensiones") : t("ubicacion")}</p>${dibujoLote(l, plano, estado, area !== undefined)}</div>
       ${estado === "disponible" ? this.htmlPrecio(precio, v!) : this.htmlNoDisponible(estado)}
       <div class="ficha-botones">
-        ${estado === "disponible" ? `<button type="button" class="boton boton-acento boton-grande js-agendar">${icono("visita")}Agendar visita</button>` : ""}
-        <button type="button" class="boton boton-claro js-compartir">${icono("compartir")}Compartir</button>
+        ${estado === "disponible" ? `<button type="button" class="boton boton-acento boton-grande js-agendar">${icono("visita")}${t("visita")}</button>` : ""}
+        <button type="button" class="boton boton-claro js-compartir">${icono("compartir")}${t("compartir")}</button>
       </div>
-      <p class="ficha-nota">Precios y planos de ejemplo · proyecto ficticio${this.o.vivo.mapa ? ` · revisión ${this.o.vivo.mapa.revision}` : ""}</p>`;
+      <p class="ficha-nota">${t("notaFicha")}${this.o.vivo.mapa ? ` · ${t("revision", { n: num(this.o.vivo.mapa.revision, 0) })}` : ""}</p>`;
     this.calcular();
     if (conservarScroll) this.el.scrollTop = scroll;
   }
@@ -181,7 +185,7 @@ export class Ficha {
   private htmlPrecio(precio: number | null | undefined, v: LoteVivo): string {
     if (precio === undefined) return "";
     if (precio === null || precio <= 0) {
-      return `<div class="ficha-precio"><span>Precio</span><b>A consultar</b></div>`;
+      return `<div class="ficha-precio"><span>${t("precio")}</span><b>${t("consultar")}</b></div>`;
     }
     const f = this.o.plano.financiamiento;
     const pasos = pasosInicial(f);
@@ -189,29 +193,29 @@ export class Ficha {
     const iMes = Math.max(0, f.plazos_meses.indexOf(this.meses));
     const planes = v.planes?.filter((p) => p[2] !== null) ?? [];
     return `
-      <div class="ficha-precio"><span>Precio total</span><b>${soles(precio)}</b></div>
-      <section class="cotizador" aria-label="Cotizador">
-        <p class="ficha-titulo">Cotizador en tiempo real</p>
-        <label class="deslizador"><span>Cuota inicial <b class="js-v-pct"></b></span>
+      <div class="ficha-precio"><span>${t("precioTotal")}</span><b>${soles(precio)}</b></div>
+      <section class="cotizador" aria-label="${t("cotizador")}">
+        <p class="ficha-titulo">${t("cotizadorVivo")}</p>
+        <label class="deslizador"><span>${t("inicial")} <b class="js-v-pct"></b></span>
           <input type="range" class="js-pct" min="0" max="${pasos.length - 1}" step="1" value="${iPct}" data-pasos="${pasos.join(",")}" /></label>
-        <label class="deslizador"><span>Plazo <b class="js-v-meses"></b></span>
+        <label class="deslizador"><span>${t("plazo")} <b class="js-v-meses"></b></span>
           <input type="range" class="js-meses" min="0" max="${f.plazos_meses.length - 1}" step="1" value="${iMes}" /></label>
-        <div class="cuota"><span>Cuota mensual</span><b class="js-cuota"></b><small class="js-cuotas"></small></div>
+        <div class="cuota"><span>${t("cuota")}</span><b class="js-cuota"></b><small class="js-cuotas"></small></div>
         <ul class="desglose">
-          <li><span>Separación</span><b class="js-sep"></b></li>
-          <li><span>Resto de la inicial</span><b class="js-resto"></b></li>
-          <li><span>Saldo a financiar</span><b class="js-saldo"></b></li>
-          <li class="total"><span>Total a pagar</span><b class="js-total"></b></li>
+          <li><span>${t("separacion")}</span><b class="js-sep"></b></li>
+          <li><span>${t("restoInicial")}</span><b class="js-resto"></b></li>
+          <li><span>${t("saldo")}</span><b class="js-saldo"></b></li>
+          <li class="total"><span>${t("total")}</span><b class="js-total"></b></li>
         </ul>
         <p class="ficha-nota js-tea"></p>
       </section>
-      ${planes.length ? `<details class="planes"><summary>Planes publicados por la inmobiliaria</summary><ul>${planes.map(([m, ini, c]) => `<li><span>${m} meses</span><span>${ini !== null ? `inicial ${soles(ini)}` : ""}</span><b>${soles(c!)}/mes</b></li>`).join("")}</ul></details>` : ""}`;
+      ${planes.length ? `<details class="planes"><summary>${t("planes")}</summary><ul>${planes.map(([m, ini, c]) => `<li><span>${contar(m, "mesesUno", "mesesOtros")}</span><span>${ini !== null ? t("inicialImporte", { precio: soles(ini) }) : ""}</span><b>${t("porMes", { precio: soles(c!) })}</b></li>`).join("")}</ul></details>` : ""}`;
   }
 
   private htmlNoDisponible(estado: keyof typeof ESTADO | null): string {
-    const texto = estado === "separado" ? "Este lote está separado: alguien ya lo reservó." : estado === "vendido" ? "Este lote ya se vendió." : "Este lote todavía no está a la venta.";
+    const texto = estado === "separado" ? t("loteSeparado") : estado === "vendido" ? t("loteVendido") : t("loteNoPublicado");
     const parecidos = this.parecidos();
-    return `<div class="no-disponible"><p>${texto}</p>${parecidos.length ? `<p class="ficha-titulo">Disponibles parecidos y cerca</p><ul class="parecidos">${parecidos.map(({ l, precio }) => `<li><button type="button" class="js-lote" data-lote="${escapar(l.id)}"><span>${nombreLote(l)}<small>${num(l.area_m2)} m²</small></span><b>${typeof precio === "number" && precio > 0 ? soles(precio) : "Ver"}</b></button></li>`).join("")}</ul>` : ""}</div>`;
+    return `<div class="no-disponible"><p>${texto}</p>${parecidos.length ? `<p class="ficha-titulo">${t("parecidos")}</p><ul class="parecidos">${parecidos.map(({ l, precio }) => `<li><button type="button" class="js-lote" data-lote="${escapar(l.id)}"><span>${escapar(nombreLote(l))}<small>${num(l.area_m2)} m²</small></span><b>${typeof precio === "number" && precio > 0 ? soles(precio) : t("ver")}</b></button></li>`).join("")}</ul>` : ""}</div>`;
   }
 
   private parecidos(): { l: LotePlano; precio: number | null | undefined }[] {
@@ -239,15 +243,15 @@ export class Ficha {
     this.meses = f.plazos_meses[Number(mes.value)] ?? this.meses;
     const c = cotizar(precio, f, this.pct, this.meses);
     const poner = (sel: string, t: string) => { const e = this.el.querySelector(sel); if (e) e.textContent = t; };
-    poner(".js-v-pct", `${num(c.pct)} % · ${soles(c.inicial)}`);
-    poner(".js-v-meses", `${c.meses} meses`);
+    poner(".js-v-pct", `${porcentaje(c.pct)} · ${soles(c.inicial)}`);
+    poner(".js-v-meses", contar(c.meses, "mesesUno", "mesesOtros"));
     poner(".js-cuota", soles(c.cuota, 2));
-    poner(".js-cuotas", `${c.meses} cuotas de ${soles(c.cuota, 2)}`);
+    poner(".js-cuotas", t("detalleCuotas", { n: num(c.meses, 0), precio: soles(c.cuota, 2) }));
     poner(".js-sep", soles(c.separacion));
     poner(".js-resto", soles(c.restoInicial));
     poner(".js-saldo", soles(c.saldo));
     poner(".js-total", soles(c.total, 2));
-    poner(".js-tea", f.tea > 0 ? `Con una TEA de ${num(f.tea)} %: ${soles(c.intereses, 2)} de intereses.` : "Sin intereses: financiamiento directo. La separación se descuenta de la inicial.");
+    poner(".js-tea", f.tea > 0 ? t("intereses", { tasa: porcentaje(f.tea), precio: soles(c.intereses, 2) }) : t("sinIntereses"));
     for (const r of this.el.querySelectorAll<HTMLInputElement>(".deslizador input")) {
       r.style.setProperty("--avance", `${(Number(r.value) / Math.max(1, Number(r.max))) * 100}%`);
     }
@@ -268,25 +272,25 @@ export class Ficha {
   }
 }
 
-/** Enlace directo al lote (contrato del plan). /lote/S1-A-7/ también lleva ahí y da el título al compartir. */
+/** Enlace directo con los metadatos sociales del idioma elegido. */
 export function enlaceLote(id: string): string {
-  return `${location.origin}/#lote=${encodeURIComponent(id)}`;
+  return `${location.origin}${rutaInicio(idioma)}lote/${encodeURIComponent(id)}/${idioma === "es" ? "?lang=es" : ""}`;
 }
 
 async function compartir(boton: HTMLButtonElement, l: LotePlano, proyecto: string): Promise<void> {
   const url = enlaceLote(l.id);
-  const titulo = `${nombreLote(l)} · ${proyecto}`;
+  const titulo = t("tituloLote", { lote: nombreLote(l), proyecto });
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-    await navigator.share({ title: titulo, text: `${titulo} (proyecto ficticio, demo)`, url }).catch(() => undefined);
+    await navigator.share({ title: titulo, text: t("textoCompartir", { titulo }), url }).catch(() => undefined);
     return;
   }
   const copiado = await navigator.clipboard?.writeText(url).then(() => true, () => false);
   const antes = boton.innerHTML;
   if (copiado) {
-    boton.textContent = "Enlace copiado";
+    boton.textContent = t("copiado");
     boton.classList.add("hecho");
     setTimeout(() => { boton.innerHTML = antes; boton.classList.remove("hecho"); }, 2200);
   } else {
-    window.prompt("Copia este enlace:", url);
+    window.prompt(t("copiar"), url);
   }
 }

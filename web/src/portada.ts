@@ -2,7 +2,9 @@
 // El navegador las actualiza con el estado en vivo apenas llega (main.ts).
 import { ESTADO, COLOR } from "./colores.ts";
 import { cotizar } from "./cotizador.ts";
-import { soles } from "./formato.ts";
+import { escapar, num, soles } from "./formato.ts";
+import es from "./textos/idiomas/es.ts";
+import { catalogoActual, traducir, type Catalogo } from "./textos/catalogo.ts";
 import { alinear, metros } from "./geo.ts";
 import type { Financiamiento, MapaPublico, Plano, Punto } from "./tipos.ts";
 
@@ -25,11 +27,11 @@ export function calcularCifras(mapa: MapaPublico | null, f: Financiamiento | nul
   return c;
 }
 
-export function htmlCifras(c: Cifras): string {
+export function htmlCifras(c: Cifras, idioma: Catalogo = catalogoActual): string {
   return [
-    `<li><b>${c.disponibles}</b><span>lotes disponibles</span></li>`,
-    c.desde !== null ? `<li><b>${soles(c.desde)}</b><span>precio desde</span></li>` : "",
-    c.cuota !== null ? `<li><b>${soles(c.cuota)}</b><span>cuotas desde, al mes</span></li>` : "",
+    `<li><b data-numero="${c.disponibles}">${num(c.disponibles, 0, idioma.locale)}</b><span data-texto="disponiblesCifra">${traducir(idioma, "disponiblesCifra")}</span></li>`,
+    c.desde !== null ? `<li><b data-soles="${c.desde}">${soles(c.desde, 0, idioma.locale)}</b><span data-texto="precioDesde">${traducir(idioma, "precioDesde")}</span></li>` : "",
+    c.cuota !== null ? `<li><b data-soles="${c.cuota}">${soles(c.cuota, 0, idioma.locale)}</b><span data-texto="cuotasDesde">${traducir(idioma, "cuotasDesde")}</span></li>` : "",
   ].join("");
 }
 
@@ -61,5 +63,5 @@ export function svgPlano(plano: Plano, mapa: MapaPublico | null, clase = "plano-
   };
   partes.push(`<g stroke="${COLOR.borde}" stroke-width=".7">${plano.lotes.map((l) => `<path fill="${relleno(l.id)}" d="${d(l.poly)}"/>`).join("")}</g>`);
   const caja = `${(x0 - m).toFixed(0)} ${(y0 - m).toFixed(0)} ${(x1 - x0 + 2 * m).toFixed(0)} ${(y1 - y0 + 2 * m).toFixed(0)}`;
-  return `<svg class="${clase}" viewBox="${caja}" role="img" aria-label="Plano del proyecto ${plano.nombre}" preserveAspectRatio="xMidYMid meet">${partes.join("")}</svg>`;
+  return `<svg class="${clase}" viewBox="${caja}" role="img" data-texto-aria-label="planoIlustrado" aria-label="${escapar(traducir(es, "planoIlustrado", { proyecto: plano.nombre }))}" preserveAspectRatio="xMidYMid meet">${partes.join("")}</svg>`;
 }

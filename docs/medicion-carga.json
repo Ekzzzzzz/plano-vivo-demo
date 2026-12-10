@@ -1,0 +1,265 @@
+{
+  "perfil": "4G lento (1,6 Mbps, 150 ms, CPU ×4)",
+  "fecha": "2026-12-10T08:55:53.590Z",
+  "equipo": "Chrome de escritorio emulando celular (390 × 844, DPR 3)",
+  "metas": {
+    "portada_kb": 250,
+    "lcp_ms": 3500,
+    "lotes_ms": 2500,
+    "mapa_ms": 12000,
+    "mapa_kb": 900,
+    "maqueta_ms": 12000,
+    "maqueta_kb": 700
+  },
+  "fallas": [],
+  "frio": {
+    "portada": {
+      "bytes": 126411,
+      "kb": 123,
+      "peticiones": 7,
+      "esri": 0,
+      "relieve": 0,
+      "desde_cache": 0,
+      "fcp_ms": 1440,
+      "lcp_ms": 1440,
+      "foto": {
+        "src": "/media/portada-movil-1170.webp",
+        "ancho": 390
+      }
+    },
+    "lotes_ms": 1611,
+    "mapa_ms": 6578,
+    "mapa": {
+      "bytes": 738975,
+      "kb": 722,
+      "peticiones": 27,
+      "esri": 0,
+      "relieve": 0,
+      "desde_cache": 0
+    },
+    "maqueta_lista_ms": 1788,
+    "maqueta_quieta_ms": 17565,
+    "maqueta": {
+      "bytes": 673942,
+      "kb": 658,
+      "peticiones": 49,
+      "esri": 0,
+      "relieve": 8,
+      "desde_cache": 0
+    },
+    "por_fase": {
+      "1-portada": {
+        "bytes": 126411,
+        "kb": 123,
+        "peticiones": 7,
+        "esri": 0,
+        "relieve": 0,
+        "desde_cache": 0
+      },
+      "2-mapa": {
+        "bytes": 762219,
+        "kb": 744,
+        "peticiones": 36,
+        "esri": 0,
+        "relieve": 0,
+        "desde_cache": 0
+      },
+      "3-maqueta": {
+        "bytes": 673942,
+        "kb": 658,
+        "peticiones": 49,
+        "esri": 0,
+        "relieve": 8,
+        "desde_cache": 0
+      }
+    },
+    "mas_pesados": [
+      {
+        "ruta": "/assets/mapa-C44N7GxN.js",
+        "kb": 272,
+        "fase": "2-mapa"
+      },
+      {
+        "ruta": "/media/portada-movil-1170.webp",
+        "kb": 91,
+        "fase": "1-portada"
+      },
+      {
+        "ruta": "/fuentes/Noto%20Sans%20Medium/0-255.pbf",
+        "kb": 41,
+        "fase": "2-mapa"
+      },
+      {
+        "ruta": "/relieve/10/297/553.png",
+        "kb": 40,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/relieve/10/297/554.png",
+        "kb": 38,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/relieve/12/1189/2216.png",
+        "kb": 36,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/relieve/11/594/1108.png",
+        "kb": 34,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/relieve/12/1188/2215.png",
+        "kb": 29,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/datos/plano.json",
+        "kb": 28,
+        "fase": "2-mapa"
+      },
+      {
+        "ruta": "/suelo/16/19022/35457.webp",
+        "kb": 27,
+        "fase": "2-mapa"
+      },
+      {
+        "ruta": "/relieve/12/1188/2216.png",
+        "kb": 27,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/16/19021/35457.webp",
+        "kb": 27,
+        "fase": "2-mapa"
+      }
+    ],
+    "errores_consola": []
+  },
+  "caliente": {
+    "portada": {
+      "bytes": 4212,
+      "kb": 4,
+      "peticiones": 7,
+      "esri": 0,
+      "relieve": 0,
+      "desde_cache": 3,
+      "fcp_ms": 692,
+      "lcp_ms": 692,
+      "foto": {
+        "src": "/media/portada-movil-1170.webp",
+        "ancho": 390
+      }
+    },
+    "lotes_ms": 846,
+    "mapa_ms": 1613,
+    "mapa": {
+      "bytes": 2437,
+      "kb": 2,
+      "peticiones": 25,
+      "esri": 0,
+      "relieve": 0,
+      "desde_cache": 4
+    },
+    "maqueta_lista_ms": 1729,
+    "maqueta_quieta_ms": 20249,
+    "maqueta": {
+      "bytes": 229893,
+      "kb": 225,
+      "peticiones": 61,
+      "esri": 0,
+      "relieve": 8,
+      "desde_cache": 1
+    },
+    "por_fase": {
+      "1-portada": {
+        "bytes": 4212,
+        "kb": 4,
+        "peticiones": 7,
+        "esri": 0,
+        "relieve": 0,
+        "desde_cache": 3
+      },
+      "2-mapa": {
+        "bytes": 2437,
+        "kb": 2,
+        "peticiones": 32,
+        "esri": 0,
+        "relieve": 0,
+        "desde_cache": 4
+      },
+      "3-maqueta": {
+        "bytes": 229893,
+        "kb": 225,
+        "peticiones": 61,
+        "esri": 0,
+        "relieve": 8,
+        "desde_cache": 1
+      }
+    },
+    "mas_pesados": [
+      {
+        "ruta": "/relieve/12/1189/2215.png",
+        "kb": 28,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9510/17729.webp",
+        "kb": 26,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9511/17730.webp",
+        "kb": 25,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9510/17726.webp",
+        "kb": 24,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/16/19023/35458.webp",
+        "kb": 23,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9509/17730.webp",
+        "kb": 23,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9508/17727.webp",
+        "kb": 22,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/15/9509/17729.webp",
+        "kb": 20,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/14/4754/8862.webp",
+        "kb": 17,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/suelo/12/1190/2214.webp",
+        "kb": 11,
+        "fase": "3-maqueta"
+      },
+      {
+        "ruta": "/api/mapa/brisas-de-arenisca",
+        "kb": 3,
+        "fase": "1-portada"
+      },
+      {
+        "ruta": "/api/medios/brisas-de-arenisca",
+        "kb": 1,
+        "fase": "1-portada"
+      }
+    ],
+    "errores_consola": []
+  }
+}

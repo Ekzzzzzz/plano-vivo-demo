@@ -1,16 +1,16 @@
 # Del panel al mapa público: ¿≤ 15 s?
 
-Medido con `npm run demo:medir` el 2026-12-10, en local. **Cumple**: el máximo observado en esta corrida fue 5,10 s desde que el panel manda el cambio (5,09 s desde que la base lo confirma).
+Medido con `npm run demo:medir` el 2026-12-10, en local. **Cumple**: el máximo observado en esta corrida fue 4,35 s desde que el panel manda el cambio (4,33 s desde que la base lo confirma).
 
 Demo local (Postgres 17 + funciones del borde + emulador de Supabase). Cambio con la clase de datos del panel; mapa público en Chrome sin pantalla (390 px, 2×), con lo vigente leído de la API (no del respaldo) y la ficha del lote abierta; consulta /api/mapa cada 5 s con If-None-Match. Se da por visto cuando el dato está aplicado y la ficha muestra el estado o el precio nuevo. Espera al azar de 0–5 s antes de cada cambio. En el Excel, el reloj empieza al confirmar la importación (generar, validar y previsualizar el archivo queda fuera).
 
 | Cambio (desde el envío) | Veces | Mínimo (s) | Mediana (s) | p95 (s) | Máximo (s) |
 |---|---|---|---|---|---|
-| Estado de un lote | 8 | 0,71 | 2,36 | 5,10 | 5,10 |
-| Precio de un lote | 8 | 1,03 | 2,87 | 4,77 | 4,77 |
-| Excel con 10 lotes | 2 | 1,51 | 1,51 | 4,33 | 4,33 |
-| Todos | 18 | 0,71 | 2,83 | 5,10 | 5,10 |
-| Todos, desde la confirmación | 18 | 0,70 | 2,82 | 5,09 | 5,09 |
+| Estado de un lote | 8 | 0,31 | 2,64 | 3,88 | 3,88 |
+| Precio de un lote | 8 | 0,42 | 2,92 | 4,32 | 4,32 |
+| Excel con 10 lotes | 2 | 2,22 | 2,22 | 4,35 | 4,35 |
+| Todos | 18 | 0,31 | 2,90 | 4,35 | 4,35 |
+| Todos, desde la confirmación | 18 | 0,30 | 2,89 | 4,33 | 4,33 |
 
 Por qué: la web pregunta cada 5 s (un 304 de pocos bytes si nada cambió) y, en local, la función del borde lee la
 vista publicada de Postgres sin caché intermedia (`max-age=0, must-revalidate`): el peor caso esperado es ~5 s más

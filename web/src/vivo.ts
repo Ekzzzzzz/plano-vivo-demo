@@ -3,7 +3,10 @@
 // Si la API falla se queda con lo último válido; si nunca llegó, usa las copias del build (/datos/…).
 // Expone los ganchos de medición: <html data-revision> y window.planoVivo.
 import type { EstadoLote, LoteVivo, MapaPublico, Medios, TuplaV2 } from "./tipos.ts";
+import { alCambiarDemo, almacenDemo, estadoInicial, UrlsFotos } from "../../compartido/demo-navegador/almacen.ts";
+import { agendarEnNavegador, mapaDelNavegador, mediosDelNavegador } from "../../compartido/demo-navegador/publico.ts";
 
+const MODO_PAGES = import.meta.env.MODE === "pages";
 const CADA_MS = 5000;
 /** Una consulta que no contesta en este plazo se corta (y la siguiente vuelta lo intenta de nuevo) */
 const PLAZO_MS = 8000;
@@ -14,7 +17,7 @@ interface Fuente<T> {
   etag: string | null;
   datos: T | null;
   /** De dónde vino lo vigente */
-  origen: "api" | "copia" | null;
+  origen: "api" | "copia" | "navegador" | null;
   valido: (d: unknown) => d is T;
   /** Cada fuente lleva su propio pedido en curso: unas imágenes lentas no frenan el mapa */
   enCurso: boolean;
@@ -32,10 +35,65 @@ function esMedios(d: unknown): d is Medios {
 
 export type Cambio = { tipo: "mapa"; mapa: MapaPublico; cambiados: string[] | null } | { tipo: "medios"; medios: Medios };
 
+export async function agendarVisita(cuerpo: { proyecto: string; lote: string; nombre: string; contacto: string; fecha: string; mensaje: string }): Promise<{ id?: string | number }> {
+  if (MODO_PAGES) return agendarEnNavegador(cuerpo);
+  const r = await fetch("/api/visitas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
+  const j = (await r.json().catch(() => ({}))) as { id?: string | number; error?: string };
+  if (r.status !== 201) throw new Error(j.error ? `${j.error} (${r.status})` : `error ${r.status}`);
+  return j;
+}
+
+async function leerCopia<T>(fuente: Fuente<T>): Promise<T> {
+  const r = await fetch(fuente.copia);
+  const datos: unknown = r.ok ? await r.json() : null;
+  if (!fuente.valido(datos)) throw new Error("No se pudo leer la copia del sitio.");
+  return datos;
+}
+
+function lectorNavegador(mapaF: Fuente<MapaPublico>, mediosF: Fuente<Medios>,
+  aplicar: <T>(fuente: Fuente<T>, datos: T) => void): () => Promise<void> {
+  let copias: Promise<[MapaPublico, Medios]> | undefined;
+  const urls = new UrlsFotos();
+  let pedido: Promise<void> | undefined;
+  let repetir = false;
+
+  async function recargar(): Promise<void> {
+    copias ??= Promise.all([leerCopia(mapaF), leerCopia(mediosF)]);
+    let estaticos: [MapaPublico, Medios];
+    try {
+      estaticos = await copias;
+    } catch {
+      copias = undefined;
+      return;
+    }
+    const [mapa, medios] = estaticos;
+    const estado = await almacenDemo.leer().catch(() => mapaF.datos ? null : estadoInicial());
+    if (!estado) return;
+    if (mapaF.datos?.revision !== mapa.revision + estado.revisionMapa) {
+      mapaF.origen = "navegador";
+      aplicar(mapaF, mapaDelNavegador(mapa, estado));
+    }
+    if (mediosF.datos?.revision !== medios.revision + estado.revisionMedios) {
+      mediosF.origen = "navegador";
+      aplicar(mediosF, mediosDelNavegador(medios, estado, urls));
+    }
+  }
+
+  return function pedir() {
+    if (pedido) { repetir = true; return pedido; }
+    pedido = recargar().finally(() => {
+      pedido = undefined;
+      if (repetir) { repetir = false; void pedir(); }
+    });
+    return pedido;
+  };
+}
+
 export class Vivo extends EventTarget {
   private mapaF: Fuente<MapaPublico>;
   private mediosF: Fuente<Medios>;
   private reloj = 0;
+  private leerNavegador?: () => Promise<void>;
   /** Momento (ms) de la última respuesta válida de la API, para "actualizado hace…" */
   ultimaRespuesta = 0;
 
@@ -43,21 +101,21 @@ export class Vivo extends EventTarget {
     super();
     const slug = encodeURIComponent(proyecto);
     const base = { etag: null, datos: null, origen: null, enCurso: false, otraVez: false };
-    this.mapaF = { ...base, api: `/api/mapa/${slug}`, copia: "/datos/mapa-publico.json", valido: esMapa };
-    this.mediosF = { ...base, api: `/api/medios/${slug}`, copia: "/datos/medios.json", valido: esMedios };
+    this.mapaF = { ...base, api: MODO_PAGES ? "" : `/api/mapa/${slug}`, copia: "/datos/mapa-publico.json", valido: esMapa };
+    this.mediosF = { ...base, api: MODO_PAGES ? "" : `/api/medios/${slug}`, copia: "/datos/medios.json", valido: esMedios };
+    if (MODO_PAGES) this.leerNavegador = lectorNavegador(this.mapaF, this.mediosF, this.aplicar.bind(this));
     const w = window as unknown as { planoVivo: unknown };
     w.planoVivo = {
       estado: (id: string) => this.lote(id)?.estado ?? null,
       precio: (id: string) => this.lote(id)?.precio ?? null,
       revision: () => this.mapaF.datos?.revision ?? null,
-      /** "api" si lo vigente vino de la función del borde; "copia" si es el respaldo del build */
       origen: () => this.mapaF.origen,
     };
   }
 
   get mapa(): MapaPublico | null { return this.mapaF.datos; }
   get medios(): Medios | null { return this.mediosF.datos; }
-  get origen(): "api" | "copia" | null { return this.mapaF.origen; }
+  get origen(): Fuente<MapaPublico>["origen"] { return this.mapaF.origen; }
 
   /** Empieza a seguir los cambios */
   iniciar(): void {
@@ -66,10 +124,15 @@ export class Vivo extends EventTarget {
     this.reloj = window.setInterval(() => { if (document.visibilityState === "visible") void this.pedir(); }, CADA_MS);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void this.pedir(); });
     window.addEventListener("online", () => void this.pedir());
+    if (MODO_PAGES) {
+      alCambiarDemo(() => void this.pedir());
+      window.addEventListener("pageshow", () => void this.pedir());
+    }
   }
 
   /** Pide ya (al abrir una ficha, al volver a la pestaña). Si una fuente tiene un pedido en curso, se repite al terminar. */
   async pedir(): Promise<void> {
+    if (MODO_PAGES) return this.leerNavegador!();
     await Promise.all([this.pedirFuente(this.mapaF), this.pedirFuente(this.mediosF)]);
   }
 

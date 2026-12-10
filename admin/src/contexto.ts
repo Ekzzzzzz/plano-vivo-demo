@@ -4,6 +4,7 @@ import type { Datos, Lote, Proyecto } from './datos/tipos.ts';
 export type Contexto = {
   datos: Datos;
   proyecto: Proyecto;
+  excelEjemplo?: string;
   /** Copia local de los lotes (se actualiza con cada guardado o importación). */
   lotes: Lote[];
   recargarLotes(): Promise<void>;

@@ -6,6 +6,8 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MapaGL } from "mapl
 import "maplibre-gl/dist/maplibre-gl.css";
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { suelo } from "virtual:recursos";
+import { escapar, nombreLote, soles } from "./formato";
+import { descripcionLugar, estadoLote, t } from "./textos/catalogo";
 import { COLOR, ESTADO } from "./colores";
 import { COLOR_FONDO, fuenteSuelo } from "./suelo";
 import { caja, mpp, vistaGeneral, type Vista } from "./geo";
@@ -90,7 +92,7 @@ export class Mapa {
       fuentes.suelo = pintado;
     } else if (suelo?.tipo === "teselas") {
       fuentes.suelo = { type: "raster", tiles: suelo.tiles, tileSize: suelo.tileSize, minzoom: suelo.minzoom, maxzoom: suelo.maxzoom,
-                        ...(suelo.bounds ? { bounds: suelo.bounds as [number, number, number, number] } : {}), attribution: suelo.atribucion };
+                        ...(suelo.bounds ? { bounds: suelo.bounds as [number, number, number, number] } : {}), attribution: suelo.atribucion.startsWith("Fondo propio sobre relieve Copernicus WorldDEM-30") ? t("creditosSuelo") : suelo.atribucion };
     } else if (suelo?.tipo === "imagen") {
       fuentes.suelo = { type: "image", url: suelo.url, coordinates: suelo.coordenadas };
     }
@@ -107,7 +109,15 @@ export class Mapa {
       maxZoom: 21,
       pixelRatio: Math.min(window.devicePixelRatio || 1, DENSIDAD_MAX),
       canvasContextAttributes: { antialias: true },
-      attributionControl: { compact: true, customAttribution: "Proyecto ficticio · demo" },
+      attributionControl: { compact: true, customAttribution: t("avisoCorto") },
+      localIdeographFontFamily: "sans-serif",
+      locale: {
+        "AttributionControl.ToggleAttribution": t("creditosMapa"),
+        "AttributionControl.MapFeedback": t("comentarioMapa"),
+        "Map.Title": t("mapa"),
+        "Marker.Title": t("marcador"),
+        "Popup.Close": t("cerrar"),
+      },
       fadeDuration: 150,
       style: {
         version: 8,
@@ -252,7 +262,7 @@ export class Mapa {
     return {
       type: "FeatureCollection",
       features: [
-        ...p.manzanas.map((z) => ({ type: "Feature" as const, properties: { tipo: "mz", t: `Mz ${z.id}` }, geometry: { type: "Point" as const, coordinates: z.etiqueta } })),
+        ...p.manzanas.map((z) => ({ type: "Feature" as const, properties: { tipo: "mz", t: t("manzana", { mz: z.id }) }, geometry: { type: "Point" as const, coordinates: z.etiqueta } })),
         ...p.lotes.map((l) => ({ type: "Feature" as const, properties: { tipo: "lote", t: l.lote, estado: this.o.vivo.lote(l.id)?.estado ?? "" }, geometry: { type: "Point" as const, coordinates: l.c } })),
       ],
     };
@@ -272,9 +282,9 @@ export class Mapa {
     const l = this.o.plano.lotes.find((x) => x.id === id);
     const v = this.o.vivo.lote(id);
     if (!l) return "";
-    const estado = v ? ESTADO[v.estado].nombre : "Sin publicar";
-    const precio = typeof v?.precio === "number" && v.precio > 0 ? ` · S/ ${Math.round(v.precio).toLocaleString("es-PE").replace(/,/g, " ")}` : "";
-    return `<b>Mz ${l.mz} · Lote ${l.lote}</b><span>${estado}${precio}</span>`;
+    const estado = v ? estadoLote(v.estado) : t("sinPublicar");
+    const precio = typeof v?.precio === "number" && v.precio > 0 ? ` · ${soles(v.precio)}` : "";
+    return `<b>${escapar(nombreLote(l))}</b><span>${estado}${precio}</span>`;
   }
 
   /** Cuando MapLibre ya dibuja lotes tocables, el plano SVG previo se retira */
@@ -428,24 +438,32 @@ export class Mapa {
       if (!Number(el.dataset.ancho)) { el.classList.remove("lugar-chico"); el.dataset.ancho = String(nombre.offsetWidth); }
       return { el, p, w: Number(el.dataset.ancho) };
     }).sort((a, b) => b.p.y - a.p.y);
-    for (const { el, p, w } of filas) {
-      const c = { x0: p.x - w / 2 - holgura, x1: p.x + w / 2 + holgura, y0: p.y - pie - alto - holgura, y1: p.y - pie + holgura };
+    for (const [i, { el, p, w }] of filas.entries()) {
+      // la más cercana a la cámara se dibuja encima: el palito de una de atrás no cruza su nombre
+      el.style.zIndex = String(filas.length - i);
+      const c ={ x0: p.x - w / 2 - holgura, x1: p.x + w / 2 + holgura, y0: p.y - pie - alto - holgura, y1: p.y - pie + holgura };
+      // el palito que baja al punto también cuenta: si cruza otra etiqueta, se lee como tachada
+      const palito = { x0: p.x - 2, x1: p.x + 2, y0: p.y - pie, y1: p.y };
       const fuera = p.x < -50 || p.x > W + 50 || p.y < -50 || p.y > H + 50;
-      const choca = cajas.some((o) => c.x0 < o.x1 && c.x1 > o.x0 && c.y0 < o.y1 && c.y1 > o.y0);
-      const chico = !fuera && choca && !el.querySelector(".lugar-tarjeta");
+      const cortada = c.x0 < 0 || c.x1 > W;
+      const toca = (a: typeof c) => cajas.some((o) => a.x0 < o.x1 && a.x1 > o.x0 && a.y0 < o.y1 && a.y1 > o.y0);
+      const choca = toca(c) || toca(palito);
+      const chico = !fuera && (choca || cortada) && !el.querySelector(".lugar-tarjeta");
       el.classList.toggle("lugar-chico", chico);
-      if (!chico && !fuera) cajas.push(c);
+      if (!chico && !fuera) cajas.push(c, palito);
     }
   }
 
   private tarjetaLugar(el: HTMLElement, l: Lugar): void {
     for (const otro of document.querySelectorAll(".lugar-tarjeta")) otro.remove();
     const foto = this.o.fotoLugar(l.id);
-    const t = document.createElement("span");
-    t.className = "lugar-tarjeta";
+    const leyenda = t("leyendaRender");
+    const tarjeta = document.createElement("span");
+    tarjeta.className = "lugar-tarjeta";
     const limpio = (s: string) => s.replace(/[<>&"]/g, "");
-    t.innerHTML = `${foto ? `<img src="${limpio(foto.url)}" alt="" width="260" height="163" decoding="async" />` : ""}<b>${limpio(l.nombre)}</b>${l.texto ? `<small>${limpio(l.texto)}</small>` : ""}${foto?.titulo ? `<i>${limpio(foto.titulo)}</i>` : ""}`;
-    el.appendChild(t);
+    const descripcion = descripcionLugar(l.id, l.texto);
+    tarjeta.innerHTML = `${foto ? `<img src="${limpio(foto.url)}" alt="" width="260" height="163" decoding="async" />` : ""}<b>${limpio(l.nombre)}</b>${descripcion ? `<small>${limpio(descripcion)}</small>` : ""}${foto ? `<i>${limpio(leyenda)}</i>` : ""}`;
+    el.appendChild(tarjeta);
   }
 
   private resaltarLugar(id: string): void {

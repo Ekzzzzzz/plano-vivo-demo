@@ -8,7 +8,10 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
 import { calcularCifras, htmlCifras, svgPlano } from "../src/portada.ts";
+import { localeSocial, traducir, rutaInicio } from "../src/textos/catalogo.ts";
+import { num, soles } from "../src/formato.ts";
 
 const TIPOS = { ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".avif": "image/avif", ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".pbf": "application/x-protobuf", ".mp4": "video/mp4", ".webm": "video/webm", ".woff2": "font/woff2" };
@@ -37,11 +40,36 @@ export function medida(b) {
 
 const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+function localizarHtml(html, id, catalogo, catalogos, campos = {}) {
+  const texto = (clave) => escapar(traducir(catalogo, clave, campos));
+  const opciones = catalogos.map(([codigo, opcion]) =>
+    `<option value="${codigo}" lang="${opcion.locale}"${id === codigo ? " selected" : ""}>${escapar(opcion.nombre)}</option>`).join("");
+  const selector = `<select class="idioma" data-texto-aria-label="idioma" aria-label="${texto("idioma")}">${opciones}</select>`;
+  return html
+    .replace(/<!-- IDIOMAS -->|<select class="idioma"[^>]*>[\s\S]*?<\/select>/g, () => selector)
+    .replace(/<html lang="[^"]+" data-idioma="[^"]+"/, `<html lang="${catalogo.locale}" data-idioma="${id}"`)
+    .replace(/(data-texto="(\w+)">)[^<]*/g, (_, marca, clave) => marca + texto(clave))
+    .replace(/(data-texto-([\w-]+)="(\w+)" )([\w-]+)="[^"]*"/g,
+      (original, marca, atributo, clave, destino) => atributo === destino ? `${marca}${destino}="${texto(clave)}"` : original)
+    .replace(/(data-(numero|soles)="([\d.]*)">)[^<]*/g, (_, marca, formato, numero) =>
+      marca + (numero ? escapar(formato === "soles" ? soles(Number(numero), 0, catalogo.locale) : num(Number(numero), 0, catalogo.locale)) : ""))
+    .replace(/(property="og:locale" content=")[^"]*/g, (_, marca) => marca + localeSocial(catalogo.locale))
+    .replace(/href="[^"]*" data-inicio404/g, `href="${rutaInicio(id)}${id === "es" ? "?lang=es" : ""}#mapa" data-inicio404`);
+}
+
 export function sitio({ raiz }) {
   const publico = join(raiz, "public");
   const sustituto = join(raiz, ".tmp", "sustituto");
   const repo = join(raiz, "..");
-  const url = (process.env.SITIO_URL ?? "").replace(/\/+$/, "");
+  let url = (process.env.SITIO_URL ?? "").replace(/\/+$/, "");
+  let pages = false;
+  const directorioIdiomas = join(raiz, "src", "textos", "idiomas");
+  const nombresIdiomas = readdirSync(directorioIdiomas).filter((n) => /^[a-z][a-z0-9-]*\.ts$/.test(n));
+  const cargarCatalogos = () => Promise.all(nombresIdiomas.map(async (n) => [
+    n.slice(0, -3), (await import(pathToFileURL(join(directorioIdiomas, n)).href)).default,
+  ]));
+  let catalogos;
+  const idiomas = () => catalogos ??= cargarCatalogos();
   let conSustituto = process.env.PLANO_SUSTITUTO === "1";
 
   /** Ruta pública ("/datos/plano.json") → archivo en disco: primero public/, luego el sustituto */
@@ -102,7 +130,7 @@ export function sitio({ raiz }) {
     if (s.tipo === "teselas" && s.detalle && s.rangos) {
       return { tipo: "pintado", url: s.url, pixeles: s.pixeles ?? 512, tileSize: s.tileSize ?? 256, minzoom: s.minzoom, maxzoom: s.maxzoom,
                zoomArchivos: s.zoom_archivos, rangos: s.rangos, bounds: s.bounds, fondo: s.fondo ?? null,
-               detalle: { centro: s.detalle.centro, kx: s.detalle.kx, ky: s.detalle.ky, grava: s.detalle.grava, plataforma: s.detalle.plataforma },
+               detalle: { base: s.detalle.base, valle: s.detalle.valle, centro: s.detalle.centro, kx: s.detalle.kx, ky: s.detalle.ky, grava: s.detalle.grava, plataforma: s.detalle.plataforma },
                atribucion: s.atribucion ?? "" };
     }
     const bounds = s.bounds ?? s.caja ?? null;
@@ -125,7 +153,7 @@ export function sitio({ raiz }) {
   const leerMarca = (n) => { const a = join(raiz, "src", "marca", n); return existsSync(a) ? readFileSync(a, "utf8") : null; };
   const primero = (dir, re) => lista(dir).find((n) => re.test(n));
 
-  function html(fuente) {
+  async function html(fuente) {
     const plano = json("/datos/plano.json");
     const mapa = json("/datos/mapa-publico.json");
     let lugar = null;
@@ -157,7 +185,8 @@ export function sitio({ raiz }) {
       primero("marca", /^(icono|icon|apple-touch-icon)[-_]?512\.png$/i) ? `<link rel="apple-touch-icon" href="/marca/${primero("marca", /^(icono|icon|apple-touch-icon)[-_]?512\.png$/i)}" />` : "",
       compartir && url ? `<meta property="og:image" content="${url}/marca/${compartir}" />\n    <meta name="twitter:card" content="summary_large_image" />` : `<meta name="twitter:card" content="summary" />`,
     ].filter(Boolean).join("\n    ");
-    const salida = fuente
+    const salida = (pages ? fuente.replace("</footer>",
+      '<p><a href="/admin/" data-texto="probarPanel">Probar el panel de ventas</a> · <span data-texto="cambiosNavegador">Los cambios de esta demo se guardan solo en este navegador.</span></p>\n      </footer>') : fuente)
       .replace("<!-- ICONOS -->", iconos)
       .replace(/<!-- LOGO -->[\s\S]*?<!-- \/LOGO -->/g, (m) => (logo ? `<span class="logo-svg">${logo.replace(/<\?xml[^>]*>/, "")}</span>` : m))
       .replace(/<!-- ISOTIPO -->[\s\S]*?<!-- \/ISOTIPO -->/g, (m) => (isotipo ? isotipo.replace(/<\?xml[^>]*>/, "") : m))
@@ -167,31 +196,44 @@ export function sitio({ raiz }) {
       .replace(/%ZONA%/g, escapar(lugar?.zona ?? "Costa desértica del Perú"))
       .replace(/%LOTES%/g, String(plano?.lotes.length ?? (mapa ? Object.keys(mapa.lotes).length : "")))
       .replace(/ *<!-- %SITIO%[^\n]*\n/, "");
-    return url ? salida.replaceAll("%SITIO%", url) : salida.replace(/ *<(link|meta)[^>]*"%SITIO%\/"[^>]*>\n/g, "").replaceAll("%SITIO%", "");
+    const i18n = await idiomas();
+    const es = i18n.find(([id]) => id === "es")[1];
+    const traducida = localizarHtml(salida, "es", es, i18n, {
+      lotes: plano || mapa ? num(plano?.lotes.length ?? Object.keys(mapa.lotes).length, 0, es.locale) : "",
+      proyecto: plano?.nombre ?? "Brisas de Arenisca",
+    });
+    return url ? traducida.replaceAll("%SITIO%", url) : traducida.replace(/ *<(link|meta)[^>]*"%SITIO%\/"[^>]*>\n/g, "").replaceAll("%SITIO%", "");
   }
 
-  function paginaLote(l, nombreProyecto, compartir) {
-    const titulo = `Mz ${l.mz} · Lote ${l.lote} · ${nombreProyecto}`;
-    const desc = `Lote de ${String(l.area_m2).replace(".", ",")} m² en ${nombreProyecto} (proyecto ficticio, solo demostración). Míralo en el mapa y agenda tu visita.`;
-    const destino = `/#lote=${l.id}`;
+  function paginaLote(l, nombreProyecto, compartir, id, catalogo) {
+    const lote = traducir(catalogo, "nombreLote", l);
+    const titulo = traducir(catalogo, "tituloLote", { lote, proyecto: nombreProyecto });
+    const desc = traducir(catalogo, "descripcionLote", { area: num(l.area_m2, 2, catalogo.locale), proyecto: nombreProyecto });
+    const inicio = rutaInicio(id);
+    const destino = `${inicio}#lote=${l.id}`;
     return `<!doctype html>
-<html lang="es-PE">
+<html lang="${catalogo.locale}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapar(titulo)}</title>
 <meta name="description" content="${escapar(desc)}" />
 <meta name="robots" content="noindex" />
-${url ? `<meta property="og:url" content="${url}/lote/${l.id}/" />\n` : ""}<meta property="og:site_name" content="${escapar(nombreProyecto)}" />
-<meta property="og:locale" content="es_PE" />
+${url ? `<meta property="og:url" content="${url}${inicio}lote/${l.id}/" />\n` : ""}<meta property="og:site_name" content="${escapar(nombreProyecto)}" />
+<meta property="og:locale" content="${localeSocial(catalogo.locale)}" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="${escapar(titulo)}" />
 <meta property="og:description" content="${escapar(desc)}" />
 ${compartir && url ? `<meta property="og:image" content="${url}/marca/${compartir}" />\n<meta name="twitter:card" content="summary_large_image" />` : `<meta name="twitter:card" content="summary" />`}
-<script>location.replace(${JSON.stringify(destino)});</script>
-<style>body{font-family:system-ui,sans-serif;background:#16241d;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#9be3b4;font-weight:700}</style>
+<script>
+  const destino = new URL(${JSON.stringify(destino)}, location.origin);
+  for (const [clave, valor] of new URLSearchParams(location.search)) destino.searchParams.set(clave, valor);
+  location.replace(destino.href);
+</script>
+<style>body{font-family:system-ui,sans-serif;background:#16241d;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box}main{text-align:center}a{color:#9be3b4;font-weight:700}</style>
 </head>
-<body><p><a href="${destino}">Ver el lote Mz ${escapar(l.mz)} · Lote ${escapar(l.lote)} en el mapa</a></p></body>
+<body><main><p><a href="${destino}">${escapar(traducir(catalogo, "abrirLote", { lote }))}</a></p>
+<p>${escapar(traducir(catalogo, "avisoCompleto"))}</p></main></body>
 </html>
 `;
   }
@@ -261,7 +303,11 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
 
   return {
     name: "sitio-plano-vivo",
-    config(_, { command }) { if (command === "serve") conSustituto = true; },
+    config(_, { command, mode }) {
+      pages = mode === "pages";
+      if (pages) { conSustituto = false; url = ""; }
+      else if (command === "serve") conSustituto = true;
+    },
     resolveId(id) { return id === "virtual:recursos" ? "\0virtual:recursos" : null; },
     load(id) {
       if (id !== "\0virtual:recursos") return null;
@@ -269,14 +315,37 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
       const proyecto = { slug: plano?.proyecto ?? "brisas-de-arenisca", nombre: plano?.nombre ?? "Brisas de Arenisca", financiamiento: plano?.financiamiento ?? null };      return `export const proyecto = ${JSON.stringify(proyecto)};\nexport const suelo = ${JSON.stringify(suelo())};\nexport const relieve = ${JSON.stringify(relieve())};\n`;
     },
     transformIndexHtml: { order: "pre", handler: html },
-    configureServer(server) { server.middlewares.use(middleware); },
-    configurePreviewServer(server) { server.middlewares.use(middleware); },
-    generateBundle() {
+    configureServer(server) { if (!pages) server.middlewares.use(middleware); },
+    configurePreviewServer(server) { if (!pages) server.middlewares.use(middleware); },
+    generateBundle: { order: "post", async handler(_, bundle) {
       this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n${url ? `\nSitemap: ${url}/sitemap.xml\n` : ""}` });
       if (url) this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${url}/</loc></url>\n</urlset>\n` });
       const plano = json("/datos/plano.json");
       const compartir = primero("marca", /^(compartir|og|social)[^/]*\.(png|jpe?g|webp)$/i);
-      if (plano) for (const l of plano.lotes) this.emitFile({ type: "asset", fileName: `lote/${l.id}/index.html`, source: paginaLote(l, plano.nombre, compartir) });
+      const i18n = await idiomas();
+      const portada = String(bundle["index.html"].source);
+      const modulo = portada.match(/<script type="module"[^>]* src="[^"]+"[^>]*><\/script>/)?.[0];
+      if (!modulo) throw new Error("Falta el módulo de entrada para la página 404");
+      const pagina404 = readFileSync(join(publico, "404.html"), "utf8").replace("<!-- MODULO -->", modulo);
+      for (const [id, catalogo] of i18n) {
+        const prefijo = rutaInicio(id).slice(1);
+        if (prefijo) {
+          const lotes = portada.match(/data-lotes="(\d*)"/)?.[1];
+          let localizada = localizarHtml(portada, id, catalogo, i18n, {
+            lotes: lotes ? num(Number(lotes), 0, catalogo.locale) : "",
+            proyecto: plano?.nombre ?? "Brisas de Arenisca",
+          });
+          if (url) {
+            localizada = localizada.replace(`rel="canonical" href="${url}/"`, `rel="canonical" href="${url}/${prefijo}"`)
+              .replace(`property="og:url" content="${url}/"`, `property="og:url" content="${url}/${prefijo}"`);
+          }
+          this.emitFile({ type: "asset", fileName: `${prefijo}index.html`, source: localizada });
+        }
+        this.emitFile({ type: "asset", fileName: `${prefijo}404.html`, source: localizarHtml(pagina404, id, catalogo, i18n) });
+        if (plano) for (const l of plano.lotes) this.emitFile({
+          type: "asset", fileName: `${prefijo}lote/${l.id}/index.html`, source: paginaLote(l, plano.nombre, compartir, id, catalogo),
+        });
+      }
       if (!conSustituto || !existsSync(sustituto)) return;
       const recorrer = (dir) => {
         for (const n of readdirSync(dir)) {
@@ -289,6 +358,6 @@ ${compartir && url ? `<meta property="og:image" content="${url}/marca/${comparti
         }
       };
       recorrer(sustituto);
-    },
+    } },
   };
 }

@@ -1,8 +1,9 @@
 // El fondo de la vista Mapa: una "foto aérea" del desierto hecha por nosotros (demo/marca/suelo.py).
 // Hasta el zoom 16 son teselas WebP guardadas en /suelo/ (las que se ven en la vista general); desde el 17 las pinta
-// suelo-detalle.worker.ts en el navegador a partir de la tesela 16, así que acercarse a un lote no descarga nada más
+// suelo-detalle.worker.ts en el navegador a partir de la base de tierra, así que acercarse a un lote solo pide bases pequeñas
 // y el fondo sigue nítido a cualquier zoom. Todo pasa por el protocolo "suelo://" de MapLibre (una sola fuente
 // raster, sin costuras entre capas, que la Maqueta 3D también drapea sobre el relieve).
+import { t } from "./textos/catalogo";
 import * as maplibregl from "maplibre-gl";
 import type { RasterSourceSpecification } from "maplibre-gl";
 import { suelo } from "virtual:recursos";
@@ -15,6 +16,8 @@ export interface ConfigSuelo {
   zoomArchivos: number;
   rangos: Record<string, [number, number, number, number]>;
   detalle: {
+    base?: string;
+    valle?: import("../../demo/generar/valle").OrigenValle;
     centro: [number, number];
     kx: number;
     ky: number;
@@ -30,7 +33,7 @@ let turno = 0;
 let siguiente = 0;
 const esperando = new Map<number, { ok: (b: ImageBitmap) => void; mal: (e: Error) => void; hilo: Worker }>();
 /** Gancho de medición (lo leen los scripts de capturas): teselas pintadas aquí (ms de cada una), pedidos en curso y
- *  bytes que bajaron los hilos (las teselas 16 que amplían, si no estaban en caché). */
+ *  bytes que bajaron los hilos (las bases de tierra que amplían, si no estaban en caché). */
 const medida = { pintadas: [] as number[], partes: [] as number[][], bytesHilos: 0, pendientes: () => esperando.size };
 Object.assign(globalThis, { __suelo: medida });
 
@@ -95,7 +98,7 @@ export function fuenteSuelo(): RasterSourceSpecification | null {
     minzoom: s.minzoom,
     maxzoom: s.maxzoom,
     bounds: s.bounds as [number, number, number, number],
-    attribution: s.atribucion,
+    attribution: s.atribucion.startsWith("Fondo propio sobre relieve Copernicus WorldDEM-30") ? t("creditosSuelo") : s.atribucion,
   };
 }
 

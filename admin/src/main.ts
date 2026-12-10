@@ -2,7 +2,7 @@
 import './estilos.css';
 import type { Contexto } from './contexto.ts';
 import { DatosSupabase } from './datos/supabase.ts';
-import { ErrorDatos, type Proyecto, type Sesion } from './datos/tipos.ts';
+import { ErrorDatos, type Datos, type Proyecto, type Sesion } from './datos/tipos.ts';
 import { aviso, h } from './dom.ts';
 import { vistaImagenes } from './vistas/imagenes.ts';
 import { vistaImportar } from './vistas/importar.ts';
@@ -18,12 +18,17 @@ const LOGO = Object.values(logos)[0];
 // Configuración: sin variables, apunta al emulador local de la demo. Para Supabase: VITE_SUPABASE_URL y
 // VITE_SUPABASE_ANON_KEY al construir (ver admin/README.md).
 const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const MODO_LOCAL = !URL_SUPABASE;
-const datos = new DatosSupabase({
+const MODO_PAGES = import.meta.env.MODE === 'pages';
+const MODO_LOCAL = !MODO_PAGES && !URL_SUPABASE;
+const moduloNavegador = MODO_PAGES ? await import('./datos/navegador.ts') : null;
+const navegador = MODO_PAGES ? new moduloNavegador!.DatosNavegador() : null;
+const usuarioDemo = moduloNavegador?.USUARIO_NAVEGADOR;
+const datos: Datos = MODO_PAGES ? navegador! : new DatosSupabase({
   url: URL_SUPABASE ?? '/supabase',
   claveAnon: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? 'clave-anon-local-de-la-demo',
 });
-const CLAVE_SESION = 'plano-vivo-panel-sesion';
+const CLAVE_SESION = MODO_PAGES ? 'plano-vivo-panel-demo-navegador' : 'plano-vivo-panel-sesion';
+const AVISO_NAVEGADOR = 'Los cambios, las imágenes y las visitas de esta demo se guardan solo en este navegador.';
 const app = document.getElementById('app')!;
 const avisos = h('div', { class: 'tostada', role: 'status', 'aria-live': 'polite' });
 document.body.append(avisos);
@@ -59,7 +64,8 @@ function marca() {
 }
 
 function pantallaEntrar(mensaje?: string) {
-  const correo = h('input', { type: 'email', id: 'correo', name: 'correo', autocomplete: 'username', required: true, value: MODO_LOCAL ? 'asesora@arenisca.demo' : '' });
+  const correoDemo = MODO_PAGES ? usuarioDemo!.correo : MODO_LOCAL ? 'asesora@arenisca.demo' : '';
+  const correo = h('input', { type: 'email', id: 'correo', name: 'correo', autocomplete: 'username', required: true, value: correoDemo });
   const clave = h('input', { type: 'password', id: 'clave', name: 'clave', autocomplete: 'current-password', required: true });
   const mensajes = h('div', { class: 'mensajes' });
   const boton = h('button', { type: 'submit', class: 'boton boton-principal', id: 'entrar' }, 'Entrar');
@@ -70,6 +76,8 @@ function pantallaEntrar(mensaje?: string) {
     h('label', { class: 'campo', for: 'clave' }, 'Clave', clave),
     mensajes,
     boton,
+    MODO_PAGES ? h('p', { class: 'nota-chica demo-local' },
+      AVISO_NAVEGADOR, ' Usuario: ', h('code', {}, usuarioDemo!.correo), ' · clave: ', h('code', {}, usuarioDemo!.clave)) : null,
     MODO_LOCAL ? h('p', { class: 'nota-chica demo-local' },
       'Demo local con datos ficticios. Usuario: ', h('code', {}, 'asesora@arenisca.demo'), ' · clave: ', h('code', {}, 'brisas-demo')) : null,
   );
@@ -89,7 +97,7 @@ function pantallaEntrar(mensaje?: string) {
     }
   });
   app.replaceChildren(h('main', { class: 'pantalla-entrar' }, formulario));
-  (MODO_LOCAL ? clave : correo).focus();
+  (correoDemo ? clave : correo).focus();
 }
 
 function sesionVencida(error: unknown): boolean {
@@ -126,6 +134,7 @@ async function abrirPanel() {
     datos,
     proyecto,
     lotes,
+    excelEjemplo: MODO_PAGES ? '/admin/ejemplos/demo-importacion-10-cambios.xlsx' : undefined,
     async recargarLotes() { ctx.lotes = await datos.lotes(proyecto.proyecto); },
     avisar,
     fallar(error, donde) {
@@ -144,10 +153,28 @@ async function abrirPanel() {
   function mostrar() {
     const actual = PESTANAS.find(([id]) => `#${id}` === location.hash) ?? PESTANAS[0];
     pestanas.forEach(p => p.setAttribute('aria-current', String(p.dataset.pestana === actual[0])));
-    contenido.replaceChildren(actual[2](ctx));
+    const vista = actual[2](ctx);
+    contenido.replaceChildren(vista);
+    if (MODO_PAGES) vista.before(h('p', { class: 'nota-chica', role: 'note', id: 'aviso-demo-navegador' }, AVISO_NAVEGADOR));
     document.title = `${actual[1]} · Panel · ${proyecto.nombre}`;
   }
   window.onhashchange = mostrar;
+
+  const reiniciar = navegador ? h('button', { type: 'button', class: 'boton boton-chico', id: 'reiniciar-demo' }, 'Reiniciar demo') : null;
+  reiniciar?.addEventListener('click', async () => {
+    if (!confirm('¿Reiniciar la demo? Se borrarán los cambios, las imágenes y las visitas de este navegador.')) return;
+    reiniciar.disabled = true;
+    try {
+      await navegador?.reiniciar();
+      await ctx.recargarLotes();
+      mostrar();
+      avisar('Demo reiniciada.');
+    } catch (error) {
+      ctx.fallar(error);
+    } finally {
+      reiniciar.disabled = false;
+    }
+  });
 
   app.replaceChildren(
     h('header', { class: 'cabecera' },
@@ -155,6 +182,7 @@ async function abrirPanel() {
       h('div', { class: 'cabecera-proyecto' }, h('strong', {}, proyecto.nombre), MODO_LOCAL ? h('span', { class: 'chip' }, 'Demo local') : null),
       h('div', { class: 'cabecera-acciones' },
         h('a', { href: '/', target: '_blank', rel: 'noopener', class: 'boton boton-chico' }, 'Ver la web'),
+        reiniciar,
         h('button', { type: 'button', class: 'boton boton-chico', id: 'salir', onclick: salir }, 'Salir'),
       ),
     ),

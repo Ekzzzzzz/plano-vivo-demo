@@ -112,6 +112,10 @@ export async function iniciarDemo({ puerto = 8080, construir: conBuild = true, s
           respuesta = await minima(peticion);
         } else {
           respuesta = await web(peticion);
+          if (!respuesta && peticion.headers.get('accept')?.includes('text/html')) {
+            const pagina = await web(new Request(new URL('/404.html', peticion.url), peticion));
+            if (pagina) respuesta = new Response(pagina.body, { status: 404, headers: pagina.headers });
+          }
         }
         if (ruta.startsWith('/api/visitas') && respuesta?.status === 413) res.setHeader('connection', 'close');
         await escribir(res, respuesta ?? new Response('No encontrado', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } }));

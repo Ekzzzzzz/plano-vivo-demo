@@ -22,7 +22,16 @@ export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto 
   // lienzo de WebGL del mapa con un rectángulo del color de fondo en las capturas, cosa que no pasa con GPU.
   const chrome = spawn('/usr/bin/google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-    '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+    '--disable-extensions', 'about:blank'], { stdio: 'ignore', detached: true });
+  // Chrome en su propio grupo de procesos: matar solo el principal dejaba hijos escribiendo en el perfil
+  // después del rmSync, y quedaban perfiles en .tmp/ (que la prueba del repo detecta)
+  const matar = () => { try { process.kill(-chrome.pid, 'SIGKILL'); } catch { /* ya terminó */ } };
+  const alSalir = () => { matar(); rmSync(perfil, { recursive: true, force: true }); };
+  // fuera del grupo de la terminal, Ctrl+C ya no le llega a Chrome: se reenvía desde aquí
+  const porSenal = (senal) => () => { alSalir(); process.exit(senal === 'SIGINT' ? 130 : 143); };
+  const senales = { SIGINT: porSenal('SIGINT'), SIGTERM: porSenal('SIGTERM') };
+  process.once('exit', alSalir);
+  for (const [s, f] of Object.entries(senales)) process.once(s, f);
   let cerrado = false;
   async function cerrar() {
     if (cerrado) return;
@@ -30,7 +39,10 @@ export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto 
     try { ws?.close(); } catch { /* ya cerrado */ }
     try { chrome.kill(); } catch { /* ya terminó */ }
     await new Promise(r => { if (chrome.exitCode !== null) r(); else { chrome.once('exit', r); setTimeout(r, 3000); } });
+    matar();
     rmSync(perfil, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    process.off('exit', alSalir);
+    for (const [s, f] of Object.entries(senales)) process.off(s, f);
   }
   let ws;
   try {
@@ -74,7 +86,11 @@ export async function abrirChrome({ carpetaPerfiles = '.tmp', ancho = 390, alto 
   async function esperar(expresion, ms = 20000, cada = 50) {
     const inicio = Date.now();
     for (;;) {
-      const valor = await evaluar(expresion);
+      let valor;
+      // durante una navegación el contexto desaparece o el DOM nuevo todavía no está: se vuelve a preguntar
+      try { valor = await evaluar(expresion); } catch (error) {
+        if (!/navigated or closed|context|Cannot read properties of null/i.test(error.message) || Date.now() - inicio > ms) throw error;
+      }
       if (valor) return valor;
       if (Date.now() - inicio > ms) throw new Error(`No se cumplió en ${ms} ms: ${expresion}`);
       await dormir(cada);

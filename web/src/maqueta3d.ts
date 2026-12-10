@@ -3,8 +3,10 @@
 // pórtico de ingreso, etiquetas flotantes de lugares (mapa.ts) y un vuelo de cámara de "lejos" al proyecto encuadrado.
 // Todo con capas de MapLibre (raster-dem + hillshade + fill-extrusion): sin modelos que descargar; los árboles y el
 // pórtico se arman aquí a partir de puntos del plano.
+import { t } from "./textos/catalogo";
 import type { ExpressionSpecification, GeoJSONSource, JumpToOptions, Map as MapaGL } from "maplibre-gl";
-import { relieve } from "virtual:recursos";
+import { crearValle, follaje, recta, techos } from "../../demo/generar/valle";
+import { relieve, suelo } from "virtual:recursos";
 import { COLOR, ESTADO } from "./colores";
 import { dentro, metros } from "./geo";
 import type { Plano, Punto } from "./tipos";
@@ -30,17 +32,17 @@ const TERRENO_3D = "#f4f1ea";
  * El fondo aéreo (capas "suelo*" de la pieza fondo) en 3D: se aclara y se desatura para que la maqueta siga
  * viéndose clara. Para apagarlo del todo en 3D, poner opacidad: 0.
  */
-const SUELO_3D = { opacidad: 0.85, saturacion: -0.45, brilloMin: 0.22 };
+const SUELO_3D = { opacidad: 0.98, saturacion: -0.08, brilloMin: 0.045 };
 /** Los nombres de manzana en 3D: solo al acercarse (en la vista general se amontonan) */
 const ZOOM_MZ_3D = 17.6;
 /** Inclinación de la vista general en 3D y cielo libre arriba (fracción del alto libre) para que se vean los cerros */
 const PITCH_GENERAL = 62;
 const PITCH_CELULAR = 50;
 /** El vuelo de entrada: cuánto más lejos empieza (niveles de zoom), su inclinación, el giro y la duración */
-const VUELO = { alejar: 3, pitch: 76, giro: -75, ms: 6500 };
+const VUELO = { alejar: 1.5, pitch: 64, ms: 6500 };
 const CIELO = 0.16;
 /** Margen alrededor del proyecto en la vista general (fracción del lado menor del área libre) */
-const MARGEN = 0.05;
+const MARGEN = 0.085;
 
 /** Paso de metros locales a [lng, lat] y vuelta */
 function conversor(centro: Punto) {
@@ -130,13 +132,13 @@ export class Maqueta3D {
         // rutas del sitio → absolutas: el worker de MapLibre no resuelve rutas relativas
         type: "raster-dem", tiles: relieve.tiles.map((t) => new URL(t, location.origin).href.replace(/%7B/g, "{").replace(/%7D/g, "}")), encoding: relieve.encoding, tileSize: relieve.tileSize,
         minzoom: relieve.minzoom, maxzoom: relieve.maxzoom, ...(relieve.bounds ? { bounds: relieve.bounds as [number, number, number, number] } : {}),
-        attribution: relieve.atribucion,
+        attribution: relieve.atribucion.startsWith("produced using Copernicus WorldDEM-30") ? t("creditosRelieve") : relieve.atribucion,
       });
       const antes = mapa.getLayer("limite") ? "limite" : undefined;
       mapa.addLayer({
         id: "m3-sombra", type: "hillshade", source: "relieve", layout: { visibility: "none" },
         paint: { "hillshade-shadow-color": "#8d877c", "hillshade-highlight-color": "#ffffff", "hillshade-accent-color": "#c9c1b2",
-                 "hillshade-exaggeration": 0.62, "hillshade-illumination-direction": 300 },
+                 "hillshade-exaggeration": 0.38, "hillshade-illumination-direction": 300 },
       }, antes);
     }
     mapa.addSource("m3", { type: "geojson", data: this.objetos() });
@@ -179,6 +181,30 @@ export class Maqueta3D {
       F.push({ type: "Feature", properties: { base, alto, color }, geometry: { type: "Polygon", coordinates: [[...g, g[0]!]] } });
     };
     const xy = (q: Punto[]) => q.map((x) => aXY(x));
+    if (suelo?.tipo === "pintado" && suelo.detalle.valle) {
+      const valle = crearValle(suelo.detalle.valle);
+      for (const { c, ancho, largo, angulo, alto, tono } of valle.galpones) {
+        add(recta(c, largo, ancho, angulo), 0, alto, "#c4ab88");
+        // Dos faldones con alero y cumbrera, visibles en la pasada baja sobre la chacra.
+        for (const lado of [-1, 1]) {
+          const centro: XY = [c[0] - lado * Math.sin(angulo) * ancho / 4, c[1] + lado * Math.cos(angulo) * ancho / 4];
+          add(recta(centro, largo + 1, ancho / 2 + 0.6, angulo), alto, alto + 0.38, aclarar(techos[tono]!, lado > 0 ? 0.15 : 0));
+        }
+        add(recta(c, largo + 1, 0.6, angulo), alto + 0.38, alto + 0.62, "#c4b8a4");
+      }
+      for (const c of valle.postes) {
+        add(circulo(c, 0.28, 6), 0, 7, "#9a886e");
+        add(recta(c, 2.4, 0.36, 0.53), 6.5, 6.85, "#897960");
+      }
+      valle.arboles.forEach(({ c, radio, alto, tono }, i) => {
+        if (radio < 1.5 || Math.hypot(...c) > 2300) return;
+        const z = azar(i), color = follaje[tono]!;
+        add(circulo(c, 0.28, 5), 0, alto * 0.57, "#79644a");
+        add(circulo(c, radio, 6, z * 6, radio * 0.79), alto * 0.41, alto * 0.78, color);
+        const cima: XY = [c[0] - radio * 0.17, c[1] + radio * 0.18];
+        add(circulo(cima, radio * 0.75, 7, z * 6), alto * 0.76, alto, aclarar(color, 0.07));
+      });
+    }
     // veredas y manzanas: un zócalo claro, como en una maqueta
     for (const v of p.veredas) add(xy(v), 0, 0.18, COLOR.vereda);
     for (const z of p.manzanas) add(xy(z.poly), 0.18, 0.35, "#f3efe6");
@@ -428,9 +454,12 @@ export class Maqueta3D {
 
   /** La partida del vuelo: alto, casi al horizonte (se ven los cerros) y girada respecto de la llegada */
   camaraLejos(destino: ReturnType<Maqueta3D["camaraGeneral"]>): JumpToOptions {
-    const { lejos } = this.plano.camaras;
-    return { center: lejos.centro, zoom: Math.min(lejos.zoom, destino.zoom - VUELO.alejar), pitch: Math.max(lejos.pitch, VUELO.pitch),
-             bearing: destino.bearing + VUELO.giro, padding: destino.padding };
+    const origen = suelo?.tipo === "pintado" && suelo.detalle.valle;
+    if (!origen) return { center: this.plano.camaras.lejos.centro, zoom: this.plano.camaras.lejos.zoom,
+      pitch: this.plano.camaras.lejos.pitch, bearing: this.plano.camaras.lejos.rumbo, padding: destino.padding };
+    const [x, y] = origen.portico;
+    return { center: this.conv.aGeo([x - 245, y - 115]), zoom: destino.zoom - VUELO.alejar,
+             pitch: VUELO.pitch, bearing: origen.rumbo + 40, padding: destino.padding };
   }
 
   /** El vuelo de entrada: de la cámara "lejos" del plano (cerros al fondo) al proyecto encuadrado */

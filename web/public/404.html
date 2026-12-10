@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="es-PE">
+<html lang="es-PE" data-idioma="es" data-pagina="404">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Página no encontrada · Brisas de Arenisca</title>
+<title data-texto="titulo404">Página no encontrada · Brisas de Arenisca</title>
+<meta name="description" data-texto-content="descripcion404" content="No encontramos esta página de la demo de Brisas de Arenisca, un proyecto ficticio." />
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#0f2a29" />
 <style>
@@ -13,14 +14,17 @@
   p { color: #a9c2ba; margin: 0 0 1.6rem; line-height: 1.5; }
   a { display: inline-block; background: #22c55e; color: #04200f; font-weight: 700; text-decoration: none;
       padding: 0.85rem 1.4rem; border-radius: 12px; }
+  .idioma { display: inline-block; min-height: 44px; padding: 0 12px; margin-top: 16px; border-radius: 10px; font: inherit; }
 </style>
+<!-- MODULO -->
 </head>
 <body>
   <main>
-    <h1>No encontramos esta página</h1>
-    <p>Puede que el enlace esté incompleto. Los lotes de Brisas de Arenisca te esperan en el mapa.</p>
-    <a href="/">Ver el mapa de lotes</a>
-    <p style="margin: 1.6rem 0 0; font-size: 0.85rem">Proyecto ficticio, solo demostración: Arenisca Inmobiliaria no existe.</p>
+    <h1 data-texto="encabezado404">No encontramos esta página</h1>
+    <p data-texto="cuerpo404">Puede que el enlace esté incompleto. Los lotes de Brisas de Arenisca te esperan en el mapa.</p>
+    <a href="/#mapa" data-inicio404 data-texto="enlace404">Ver el mapa de lotes</a>
+    <p style="margin: 1.6rem 0 0; font-size: 0.85rem" data-texto="avisoCompleto">Proyecto ficticio, solo demostración: Arenisca Inmobiliaria no existe.</p>
+    <div><!-- IDIOMAS --></div>
   </main>
 </body>
 </html>

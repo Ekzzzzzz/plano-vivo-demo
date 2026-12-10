@@ -38,9 +38,9 @@ const AVISO = "render de la maqueta 3D (proyecto ficticio)";
  */
 const PORTADA = [
   { nombre: "portada", vista: [1440, 900, 2], movil: false, anchos: TOPE_ANCHA,
-    camara: { tipo: "general", libre: { left: 0.4, right: 0.03, top: 0.2, bottom: 0.1 }, otra: { pitch: 71, giro: -26, cielo: 0.1 } } },
+    camara: { tipo: "general", libre: { left: 0.4, right: 0.03, top: 0.2, bottom: 0.1 }, otra: { pitch: 64, giro: 16, cielo: 0.1 } } },
   { nombre: "portada-movil", vista: [390, 844, 3], movil: true, anchos: TOPE_MOVIL,
-    camara: { tipo: "general", libre: { left: 0.02, right: 0.02, top: 0.1, bottom: 0.6 }, otra: { pitch: 66, giro: -10, cielo: 0.08 } } },
+    camara: { tipo: "general", libre: { left: 0.02, right: 0.02, top: 0.1, bottom: 0.6 }, otra: { pitch: 61, giro: 8, cielo: 0.08 } } },
 ];
 const GALERIA = [
   { titulo: "Vista general del masterplan", camara: { tipo: "general", libre: { left: 0.04, right: 0.04, top: 0.06, bottom: 0.06 }, otra: { pitch: 58, giro: -8, cielo: 0.08 } } },
@@ -109,9 +109,8 @@ async function prepararPagina(c, base) {
 }
 
 async function esperarMapa(c) {
-  await c.evaluar(`new Promise((ok) => { const m = window.__mapa.mapa; m.triggerRepaint();
-    const t0 = Date.now(); const ver = () => (m.loaded() && m.areTilesLoaded() && !m.isMoving()) || Date.now() - t0 > 45000 ? ok(1) : setTimeout(ver, 150);
-    setTimeout(ver, 400); })`);
+  await c.esperar(`window.__mapa.mapa.loaded() && __mapa.mapa.areTilesLoaded() &&
+    !__mapa.mapa.isMoving() && window.__suelo?.pendientes() === 0`, 120000, 200);
   await dormir(700);
 }
 
