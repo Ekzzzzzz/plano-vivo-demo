@@ -4,7 +4,7 @@ export default {
   nombre: "English", locale: "en-US",
   textos: {
     idioma: "Language",
-    tituloPortada: "Ciudad Verdal · Live lot availability (demo)",
+    tituloPortada: "Verdal Inmobiliaria · Live lot availability (demo)",
     descripcionPortada: "An interactive demo of plano-vivo: explore lots in a fictional development, see a 3D model and estimate your monthly payments.",
     descripcionSocial: "Fictional development for demonstration only. Explore the live lot map and 3D model, or estimate a monthly payment.",
     avisoTitulo: "Fictional development",

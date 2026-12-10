@@ -4,7 +4,7 @@ export default {
   nombre: "简体中文", locale: "zh-Hans-CN",
   textos: {
     idioma: "语言",
-    tituloPortada: "Ciudad Verdal · 地块销售状态（演示）",
+    tituloPortada: "Verdal Inmobiliaria · 地块销售状态（演示）",
     descripcionPortada: "plano-vivo 互动演示：浏览虚构项目的地块、查看 3D 沙盘并估算月供。",
     descripcionSocial: "虚构项目，仅供演示。查看实时地块地图和 3D 沙盘，或估算月供。",
     avisoTitulo: "虚构项目",

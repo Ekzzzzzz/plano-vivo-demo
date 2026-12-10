@@ -4,7 +4,7 @@ export default {
   nombre: "Português", locale: "pt-BR",
   textos: {
     idioma: "Idioma",
-    tituloPortada: "Ciudad Verdal · Disponibilidade de lotes em tempo real (demo)",
+    tituloPortada: "Verdal Inmobiliaria · Disponibilidade de lotes em tempo real (demo)",
     descripcionPortada: "Demonstração interativa do plano-vivo: explore os lotes de um empreendimento fictício, veja a maquete 3D e simule suas parcelas.",
     descripcionSocial: "Empreendimento fictício, apenas para demonstração. Explore o mapa de lotes e a maquete 3D ou simule suas parcelas.",
     avisoTitulo: "Empreendimento fictício",

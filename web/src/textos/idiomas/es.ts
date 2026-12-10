@@ -2,7 +2,7 @@ const es = {
   nombre: "Español", locale: "es-PE",
   textos: {
     idioma: "Idioma",
-    tituloPortada: "Ciudad Verdal · Lotes en vivo (demo)",
+    tituloPortada: "Verdal Inmobiliaria · Lotes en vivo (demo)",
     descripcionPortada: "Demostración de plano-vivo: mapa de lotes en vivo de un proyecto ficticio, con maqueta 3D y cotizador.",
     descripcionSocial: "Proyecto ficticio, solo demostración: mapa de lotes en vivo, maqueta 3D y cotizador.",
     avisoTitulo: "Proyecto ficticio",
