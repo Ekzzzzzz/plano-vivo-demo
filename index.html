@@ -6,6 +6,15 @@
   <title>Verdal · Visor 3D</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="visor.css">
+  <!-- Primera etapa: todo se pide a la vez, sin esperar a que el script lo descubra (4G lenta) -->
+  <link rel="modulepreload" href="visor.js">
+  <link rel="preload" href="datos/plano.json" as="fetch" crossorigin>
+  <link rel="preload" href="datos/mapa-publico.json" as="fetch" crossorigin>
+  <link rel="preload" href="modelo/modelo.json" as="fetch" crossorigin>
+  <link rel="preload" href="modelo/alturas.png" as="fetch" crossorigin>
+  <link rel="preload" href="modelo/alturas-centro.png" as="fetch" crossorigin>
+  <link rel="preload" href="modelo/terreno-l.jpg" as="image" crossorigin>
+  <link rel="preload" href="modelo/suelo-l.jpg" as="image" crossorigin>
 </head>
 <body>
   <canvas id="lienzo"></canvas>

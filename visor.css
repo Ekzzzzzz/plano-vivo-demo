@@ -107,6 +107,25 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
   padding: 1px 7px; font-size: 10px; font-weight: 700;
 }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--estado); }
+.compartir {
+  display: inline-flex; align-items: center; gap: 6px; margin: 9px 0 0; min-height: 34px; padding: 4px 13px;
+  border: 1px solid var(--borde); border-radius: 99px; background: rgba(242, 198, 141, .16);
+  font-size: 12px; font-weight: 700; color: var(--tinta);
+}
+.compartir:hover { background: rgba(242, 198, 141, .28); }
+.compartir svg, .boton-atardecer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.boton-atardecer {
+  position: fixed; z-index: 3; left: 50%; top: 12px; transform: translateX(-50%); min-height: 30px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 13px; border-radius: 99px;
+  font-size: 12px; font-weight: 650; white-space: nowrap;
+}
+.boton-atardecer[aria-pressed="true"] { background: rgba(116, 64, 44, .72); }
+.aviso {
+  position: fixed; z-index: 10; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px);
+  padding: 9px 18px; border-radius: 99px; background: rgba(55, 42, 33, .94); color: var(--tinta); font-size: 13px; font-weight: 650;
+  border: 1px solid var(--borde); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
 .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 13px 0 10px; }
 .dato { border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; background: rgba(255, 255, 255, .045); }
 .dato small { display: block; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); margin-bottom: 2px; }
@@ -185,6 +204,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
     border-radius: 16px 16px 0 0; animation-name: sube;
   }
   .cerrar { width: 40px; height: 40px; }
+  .boton-atardecer { left: auto; right: 12px; top: 176px; transform: none; min-height: 40px; padding-inline: 14px; font-size: 13px; }
+  .compartir { min-height: 42px; padding-inline: 16px; font-size: 13px; }
+  .aviso { bottom: calc(58dvh + 16px); }
   input[type=range] { height: 31px; }
   @keyframes sube { from { transform: translateY(22px); opacity: 0; } }
 }
