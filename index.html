@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Verdal · Visor 3D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="visor.css">
+</head>
+<body>
+  <canvas id="lienzo"></canvas>
+  <div id="marcadores-lugares" role="group" aria-label="Lugares del proyecto" hidden></div>
+
+  <button id="inicio" class="vidrio boton-inicio" type="button"><span aria-hidden="true">‹</span> Inicio</button>
+  <button id="abrir-menu" class="vidrio boton-menu" type="button" aria-controls="menu" aria-expanded="false"><span aria-hidden="true">☰</span> Explorar</button>
+
+  <nav id="menu" class="vidrio menu" aria-label="Explorar el proyecto">
+    <h2 class="menu-titulo">Explorar Verdal</h2>
+    <ul id="navegacion"></ul>
+    <h3>Manzanas</h3>
+    <div id="manzanas"></div>
+    <details class="menu-lugares">
+      <summary>Lugares</summary>
+      <ul id="lugares"></ul>
+    </details>
+  </nav>
+
+  <aside class="vidrio minimapa" aria-label="Plano clave">
+    <header class="minimapa-titulo"><b>Plano clave</b><span class="norte" aria-label="Norte">N</span></header>
+    <canvas id="minimapa" width="384" height="320" aria-label="Contorno del proyecto y dirección de la cámara"></canvas>
+    <div id="minimapa-donde" class="minimapa-donde">Vista general</div>
+  </aside>
+
+  <div id="globo" class="globo" hidden></div>
+
+  <aside id="ficha" class="ficha" aria-labelledby="ficha-titulo" hidden>
+    <button id="cerrar-ficha" class="cerrar" type="button" aria-label="Cerrar ficha">×</button>
+    <div id="ficha-cuerpo"></div>
+  </aside>
+
+  <div id="leyenda" class="vidrio leyenda"></div>
+  <div id="cargando" class="cargando"><div class="barra"><i id="progreso"></i></div><span>Cargando la maqueta…</span></div>
+  <script type="module" src="visor.js"></script>
+</body>
+</html>

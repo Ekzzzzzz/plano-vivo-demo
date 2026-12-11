@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "imagen": "arboles.png",
+ "cuadro": 192,
+ "columnas": 9,
+ "filas": 8,
+ "vistas": 8,
+ "anillos": [
+  30,
+  60
+ ],
+ "sol": {
+  "azimut": 300,
+  "altura": 30
+ },
+ "tipos": {
+  "molle": {
+   "fila": 0,
+   "lado": 1.5643,
+   "pivote": 0.4977,
+   "ancho": 1.3627,
+   "alto": 1.0
+  },
+  "huarango": {
+   "fila": 2,
+   "lado": 1.8715,
+   "pivote": 0.4965,
+   "ancho": 1.6055,
+   "alto": 1.0
+  },
+  "palmera": {
+   "fila": 4,
+   "lado": 1.1878,
+   "pivote": 0.4995,
+   "ancho": 0.8622,
+   "alto": 1.0
+  },
+  "arbusto": {
+   "fila": 6,
+   "lado": 1.8145,
+   "pivote": 0.4373,
+   "ancho": 1.6382,
+   "alto": 1.0
+  }
+ }
+}
