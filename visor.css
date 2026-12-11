@@ -159,7 +159,14 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body:has(.ficha:not([hidden])) .minimapa { visibility: hidden; }
 }
 @media (max-width: 760px) {
-  .marcador-lugar { width: 36px; height: 36px; }
+  .marcador-lugar, .marcador-lugar:hover, .marcador-lugar:focus-visible {
+    width: 44px; height: 44px; background: transparent; border: 0; box-shadow: none;
+  }
+  .marcador-lugar::before {
+    content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid #746e5d; background: #fffdf4; box-shadow: 0 1px 4px #302c245c;
+  }
+  .marcador-lugar .icono { grid-area: 1 / 1; z-index: 1; }
   .boton-menu { display: block; top: 58px; }
   .boton-menu, .boton-inicio { min-height: 40px; }
   .menu {
