@@ -11,7 +11,15 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #e9ebe6; color: var(--tinta); }
 #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-#marcadores-lugares { position: fixed; z-index: 1; inset: 0; pointer-events: none; }
+#marcadores-lugares, #rotulos-terreno { position: fixed; z-index: 1; inset: 0; pointer-events: none; zoom: var(--zoom-ui, 1); }
+.rotulo-proyectado { position: absolute; left: 0; top: 0; visibility: hidden; }
+.lugar-nombre, .rotulo-etapa { color: #fffdf6; text-shadow: 0 1px 3px #241b13, 0 0 4px #241b13; }
+.rotulo-etapa { font-size: 15px; font-weight: 750; line-height: 1.2; white-space: nowrap; }
+.rotulo-manzana {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid #fff8ed; background: #352720; color: #fffdf6;
+  font-size: 12px; font-weight: 750; box-shadow: 0 1px 4px #271d18a6;
+}
 /* Al elegir una opción del menú, la pantalla se oscurece un poco mientras la cámara vuela, y se aclara al llegar */
 .velo {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .7s ease-in-out;
@@ -25,13 +33,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e9ebe6; col
 .fundido .vidrio { background: rgb(112, 96, 85); }
 .fundido .ficha { background: rgb(66, 52, 43); }
 .marcador-lugar {
-  position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
-  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  pointer-events: auto; display: grid; justify-items: center; align-content: start; gap: 2px;
+  width: max-content; border: 0; padding: 0; background: transparent;
+}
+.lugar-icono {
+  display: grid; place-items: center; width: 28px; height: 28px;
   border-radius: 50%; border: 1px solid #746e5d; background: #fffdf4; color: #383b30;
   box-shadow: 0 1px 4px #302c245c;
 }
-.marcador-lugar:hover, .marcador-lugar:focus-visible { background: #fff2d9; }
+.marcador-lugar:hover .lugar-icono, .marcador-lugar:focus-visible .lugar-icono { background: #fff2d9; }
 .marcador-lugar .icono { width: 16px; height: 16px; }
+.lugar-nombre { font-size: 12px; font-weight: 700; line-height: 1.15; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
@@ -42,6 +54,9 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
   border-radius: var(--borde-radio);
   box-shadow: 0 6px 20px rgba(24, 16, 11, .16);
 }
+/* En pantallas más grandes que Full HD (la laptop 2K del dueño, una tele 4K) los paneles se agrandan como si la
+   pantalla fuera de 1920 × 1080: --zoom-ui lo pone main.js (1 hasta 1920 px) */
+.vidrio, .ficha, .globo, .aviso { zoom: var(--zoom-ui, 1); }
 .boton-inicio, .boton-menu {
   position: fixed; z-index: 3; left: 12px; top: 12px; min-height: 30px;
   padding: 2px 12px; border-radius: 99px; font-size: 12px; font-weight: 650;
@@ -95,6 +110,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 }
 .globo b { display: flex; align-items: center; gap: 7px; font-size: 13px; margin-bottom: 7px; }
 .globo b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--estado); }
+.globo.de-manzana b::before { display: none; }
 .globo div { display: flex; justify-content: space-between; gap: 12px; color: #63584e; line-height: 1.45; }
 .globo div span:last-child { color: #2f2822; font-weight: 650; }
 
@@ -181,6 +197,22 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cuota output { font-size: 20px; font-weight: 750; color: var(--acento); }
 .nota { margin: 6px 0 0; color: var(--tenue); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
 
+.botones-whatsapp { display: flex; gap: 8px; margin-top: 9px; }
+.botones-whatsapp a {
+  display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px;
+  background: rgba(31, 22, 18, .52); color: var(--tinta);
+  text-align: center; text-decoration: none; font-weight: 700; line-height: 1.2;
+}
+.botones-whatsapp a:hover { background: rgba(31, 22, 18, .75); }
+.botones-whatsapp .whatsapp-consulta { flex: 1.35; background: #a94f34; color: #fff9f2; }
+.botones-whatsapp .whatsapp-consulta:hover { background: #913f28; }
+.botones-whatsapp a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.botones-whatsapp svg {
+  flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+
 .cargando { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; background: #ecebe5; color: #4b544e; z-index: 9; font-size: 13px; transition: opacity .5s; }
 .cargando .barra { width: 220px; height: 4px; border-radius: 4px; background: #d9d6cc; overflow: hidden; }
 .cargando .barra i { display: block; height: 100%; width: 0; background: #6f8f5a; transition: width .2s; }
@@ -190,14 +222,12 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body:has(.ficha:not([hidden])) .minimapa { visibility: hidden; }
 }
 @media (max-width: 760px) {
-  .marcador-lugar, .marcador-lugar:hover, .marcador-lugar:focus-visible {
-    width: 44px; height: 44px; background: transparent; border: 0; box-shadow: none;
-  }
-  .marcador-lugar::before {
-    content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%;
-    border: 1px solid #746e5d; background: #fffdf4; box-shadow: 0 1px 4px #302c245c;
-  }
-  .marcador-lugar .icono { grid-area: 1 / 1; z-index: 1; }
+  body { --alto-ficha: 58dvh; }
+  body:has(.ficha:not([hidden]) .whatsapp-consulta) { --alto-ficha: 74dvh; }
+  .marcador-lugar { min-width: 44px; min-height: 44px; max-width: 112px; }
+  .lugar-nombre { font-size: 11px; }
+  .rotulo-etapa { font-size: 13px; }
+  .rotulo-manzana { width: 22px; height: 22px; }
   .boton-menu { display: block; top: 58px; }
   .boton-menu, .boton-inicio { min-height: 40px; }
   .menu {
@@ -211,14 +241,14 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
     right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); justify-content: center; flex-wrap: wrap;
   }
   .ficha {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 58dvh;
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: var(--alto-ficha);
     padding: 13px 14px calc(18px + env(safe-area-inset-bottom));
     border-radius: 16px 16px 0 0; animation-name: sube;
   }
   .cerrar { width: 40px; height: 40px; }
   .boton-atardecer { left: auto; right: 12px; top: 176px; transform: none; min-height: 40px; padding-inline: 14px; font-size: 13px; }
   .compartir { min-height: 42px; padding-inline: 16px; font-size: 13px; }
-  .aviso { bottom: calc(58dvh + 16px); }
+  .aviso { bottom: calc(var(--alto-ficha) + 16px); }
   input[type=range] { height: 31px; }
   @keyframes sube { from { transform: translateY(22px); opacity: 0; } }
 }
