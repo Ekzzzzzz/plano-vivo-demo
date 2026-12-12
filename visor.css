@@ -105,7 +105,8 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 
 .globo {
   position: fixed; z-index: 4; pointer-events: none; width: min(222px, calc(100vw - 16px));
-  background: rgba(255, 253, 247, .97); color: #2f2822; border-radius: 8px; padding: 10px 12px;
+  /* opaco: con .97, el número de manzana de debajo se transparentaba como un círculo gris dentro de la tarjeta */
+  background: #fffdf7; color: #2f2822; border-radius: 8px; padding: 10px 12px;
   font-size: 11px; box-shadow: 0 5px 16px rgba(35, 26, 20, .22);
 }
 .globo b { display: flex; align-items: center; gap: 7px; font-size: 13px; margin-bottom: 7px; }
