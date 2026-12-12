@@ -18,6 +18,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #e9ebe6; col
   background: radial-gradient(ellipse at 50% 50%, rgba(22, 15, 10, .46) 0%, rgba(22, 15, 10, .66) 100%);
 }
 .velo.activo { opacity: 1; transition: opacity .16s ease-out; }
+/* Al entrar a una manzana, como el video 5 (17,2–18,3 s): el lienzo casi a negro en 0,1 s, ~0,8 s así y de vuelta en
+   0,1 s, ya en el encuadre final. El menú, la ficha y el plano clave quedan encima, sin oscurecerse */
+.velo.negro { background: rgba(6, 5, 4, .9); transition: opacity .1s linear; }
+/* (el vidrio dejaba ver el negro detrás: durante el fundido, los paneles toman el tono que tienen sobre la maqueta) */
+.fundido .vidrio { background: rgb(112, 96, 85); }
+.fundido .ficha { background: rgb(66, 52, 43); }
 .marcador-lugar {
   position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
   display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
