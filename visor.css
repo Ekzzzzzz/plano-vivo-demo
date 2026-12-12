@@ -197,6 +197,46 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cuota output { font-size: 20px; font-weight: 750; color: var(--acento); }
 .nota { margin: 6px 0 0; color: var(--tenue); font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
 
+/* Cotizador como el video 5: precio de lista arriba, Financiado / Al contado, recuadro del pago y desglose */
+.datos .dato:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.precio-lista {
+  margin: 12px 0 0; padding: 9px 11px; border: 1px solid var(--borde); border-radius: 9px;
+  background: rgba(255, 255, 255, .055);
+}
+.precio-lista small { display: block; font-size: 10px; color: var(--tenue); }
+.precio-lista b { display: block; margin: 1px 0; font-size: 25px; font-weight: 780; line-height: 1.15; letter-spacing: -.01em; }
+.cotizador h3 { margin: 14px 0 7px; }
+.cotizador-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.cotizador-modos button {
+  min-height: 32px; padding: 4px 8px; border: 1px solid var(--borde); border-radius: 8px;
+  background: rgba(31, 22, 18, .45); font-size: 12px; font-weight: 700;
+}
+.cotizador-modos button:hover { background: rgba(31, 22, 18, .7); }
+.cotizador-modos button[aria-pressed="true"] { background: #a94f34; border-color: #c9714f; color: #fff9f2; }
+.cotizador label { font-size: 11px; color: var(--tenue); }
+.cotizador-descuento { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 3px 6px; align-items: center; }
+.cotizador input[type=number], .cotizador select {
+  width: 100%; min-height: 32px; padding: 4px 9px; border: 1px solid var(--borde); border-radius: 7px;
+  background: rgba(20, 14, 11, .5); color: var(--tinta); font: inherit; font-size: 13px;
+}
+.cotizador select option { background: #3a2c23; }
+.cotizador input[type=number]:focus-visible, .cotizador select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cotizador-separacion { display: block; margin: 9px 0 3px; }
+.pago-contado {
+  margin: 11px 0 8px; padding: 12px 10px 10px; border-radius: 10px; text-align: center;
+  background: linear-gradient(180deg, rgba(169, 79, 52, .5), rgba(120, 58, 38, .42)); border: 1px solid rgba(242, 198, 141, .32);
+}
+.pago-contado label { display: block; font-size: 10px; color: var(--tenue); }
+.pago-contado output { display: block; margin: 2px 0; font-size: 30px; font-weight: 800; line-height: 1.15; color: #fff9f2; }
+.pago-contado .nota { margin: 0; }
+.desglose-contado { margin: 0; }
+.desglose-contado .fila { margin: 0; padding: 5px 0; border-bottom: 1px solid rgba(255, 239, 217, .1); }
+.desglose-contado dt { color: var(--tenue); }
+.desglose-contado dd { margin: 0; font-weight: 650; }
+.saldo-contado { border-bottom: 0 !important; }
+.saldo-contado dt { color: var(--tinta); font-weight: 750; }
+.saldo-contado dd { font-size: 14px; font-weight: 780; }
+
 .botones-whatsapp { display: flex; gap: 8px; margin-top: 9px; }
 .botones-whatsapp a {
   display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; justify-content: center; gap: 6px;
@@ -250,6 +290,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .compartir { min-height: 42px; padding-inline: 16px; font-size: 13px; }
   .aviso { bottom: calc(var(--alto-ficha) + 16px); }
   input[type=range] { height: 31px; }
+  /* 16 px en los campos: el celular no hace zoom al tocarlos */
+  .cotizador input[type=number], .cotizador select { min-height: 40px; font-size: 16px; }
+  .cotizador-modos button { min-height: 40px; font-size: 13px; }
   @keyframes sube { from { transform: translateY(22px); opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) {
