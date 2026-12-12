@@ -265,20 +265,20 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cargando .barra i { display: block; height: 100%; width: 0; background: #6f8f5a; transition: width .2s; }
 .cargando.fuera { opacity: 0; pointer-events: none; }
 
+.ficha-compacta { overflow: hidden; padding: 0; }
+.ficha-compacta #ficha-cuerpo { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ficha-compacta .ficha-encabezado { padding: 16px 54px 0 16px; }
+.ficha-compacta .ficha-detalles {
+  display: block; overflow-y: auto; padding: 0 16px 14px; scrollbar-gutter: stable;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ac9280 transparent;
+}
+.ficha-compacta .ficha-pie {
+  display: block; padding: 10px 16px 14px;
+  border-top: 1px solid var(--borde); box-shadow: 0 -4px 12px rgba(24, 16, 11, .22);
+}
+.ficha-pie .pago-contado, .ficha-pie .cuota, .ficha-pie .botones-whatsapp:first-child { margin: 0; }
 @media (min-width: 761px) {
   body:has(.ficha:not([hidden])) .minimapa { visibility: hidden; }
-  .ficha-compacta { overflow: hidden; padding: 0; }
-  .ficha-compacta #ficha-cuerpo { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .ficha-compacta .ficha-encabezado { padding: 16px 54px 0 16px; }
-  .ficha-compacta .ficha-detalles {
-    display: block; overflow-y: auto; padding: 0 16px 14px; scrollbar-gutter: stable;
-    overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ac9280 transparent;
-  }
-  .ficha-compacta .ficha-pie {
-    display: block; padding: 10px 16px 14px;
-    border-top: 1px solid var(--borde); box-shadow: 0 -4px 12px rgba(24, 16, 11, .22);
-  }
-  .ficha-pie .pago-contado, .ficha-pie .cuota, .ficha-pie .botones-whatsapp:first-child { margin: 0; }
 }
 @media (max-width: 760px) {
   body { --alto-ficha: 58dvh; }
@@ -315,6 +315,22 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .cotizador input[type=number], .cotizador input[type=text], .cotizador select { min-height: 40px; font-size: 16px; }
   .cotizador-modos button { min-height: 40px; font-size: 13px; }
   @keyframes sube { from { transform: translateY(22px); opacity: 0; } }
+}
+@media (max-width: 760px) and (min-height: 560px) and (orientation: portrait) {
+  .ficha.ficha-compacta { height: var(--alto-ficha); padding: 0; }
+  .ficha-compacta .ficha-encabezado { padding: 13px 54px 0 14px; }
+  .ficha-compacta .ficha-detalles { padding-inline: 14px; scrollbar-gutter: auto; }
+  .ficha-compacta .ficha-pie { padding: 6px 14px calc(8px + env(safe-area-inset-bottom)); }
+  .ficha-pie .pago-contado {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px;
+    padding: 5px 9px; text-align: left;
+  }
+  .ficha-pie .pago-contado output { margin: 0; font-size: 20px; }
+  .ficha-pie .pago-contado .nota { flex-basis: 100%; }
+  .ficha-pie .cuota { padding-block: 5px; }
+  .ficha-pie .botones-whatsapp { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ficha-pie .botones-whatsapp a { flex-basis: 118px; }
+  .ficha-pie .botones-whatsapp .whatsapp-consulta { flex-basis: 155px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .menu, .cargando, .cargando .barra i { transition: none; }
