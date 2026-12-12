@@ -156,8 +156,8 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 .aviso.visible { opacity: 1; transform: translate(-50%, 0); }
 .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 13px 0 10px; }
 .dato { border: 1px solid var(--borde); border-radius: 8px; padding: 6px 8px; background: rgba(255, 255, 255, .045); }
-.dato small { display: block; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); margin-bottom: 2px; }
-.dato b { font-size: 13px; font-weight: 700; }
+.dato small { display: block; font-size: 10px; color: var(--tenue); margin-bottom: 2px; }
+.dato b { font-size: 14px; font-weight: 750; }
 .incluye { margin: 0 0 13px; padding-left: 15px; color: var(--tenue); line-height: 1.5; font-size: 11px; }
 .incluye li::marker { color: var(--acento); }
 
@@ -214,13 +214,17 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .cotizador-modos button:hover { background: rgba(31, 22, 18, .7); }
 .cotizador-modos button[aria-pressed="true"] { background: #a94f34; border-color: #c9714f; color: #fff9f2; }
 .cotizador label { font-size: 11px; color: var(--tenue); }
-.cotizador-descuento { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 3px 6px; align-items: center; }
-.cotizador input[type=number], .cotizador select {
+.cotizador-descuento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 6px; align-items: center; }
+.descuento-monto { display: flex; gap: 4px; min-width: 0; }
+.descuento-monto input { flex: 1; min-width: 0; }
+.cotizador .descuento-monto select { flex: 0 0 auto; width: 50px; padding: 4px 5px; }
+#c-promo::placeholder { color: var(--tenue); opacity: .7; }
+.cotizador input[type=number], .cotizador input[type=text], .cotizador select {
   width: 100%; min-height: 32px; padding: 4px 9px; border: 1px solid var(--borde); border-radius: 7px;
   background: rgba(20, 14, 11, .5); color: var(--tinta); font: inherit; font-size: 13px;
 }
 .cotizador select option { background: #3a2c23; }
-.cotizador input[type=number]:focus-visible, .cotizador select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cotizador input[type=number]:focus-visible, .cotizador input[type=text]:focus-visible, .cotizador select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .cotizador-separacion { display: block; margin: 9px 0 3px; }
 .pago-contado {
   margin: 11px 0 8px; padding: 12px 10px 10px; border-radius: 10px; text-align: center;
@@ -291,7 +295,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .aviso { bottom: calc(var(--alto-ficha) + 16px); }
   input[type=range] { height: 31px; }
   /* 16 px en los campos: el celular no hace zoom al tocarlos */
-  .cotizador input[type=number], .cotizador select { min-height: 40px; font-size: 16px; }
+  .cotizador input[type=number], .cotizador input[type=text], .cotizador select { min-height: 40px; font-size: 16px; }
   .cotizador-modos button { min-height: 40px; font-size: 13px; }
   @keyframes sube { from { transform: translateY(22px); opacity: 0; } }
 }
