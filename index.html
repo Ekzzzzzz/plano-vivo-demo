@@ -49,6 +49,27 @@
     <div id="ficha-cuerpo"></div>
   </aside>
 
+  <dialog id="visita-modal" aria-labelledby="visita-titulo" aria-describedby="visita-recogida">
+    <form id="visita-form">
+      <h2 id="visita-titulo" tabindex="-1" autofocus>Agendar visita</h2>
+      <p id="visita-lote"></p>
+      <p id="visita-recogida"></p>
+      <fieldset>
+        <legend>Marca los días y horarios que te convienen</legend>
+        <div id="visita-horarios"></div>
+        <p id="visita-error" role="alert" hidden>Elige al menos un día y horario.</p>
+      </fieldset>
+      <div class="visita-contacto">
+        <label>Nombre (opcional)<input id="visita-nombre" type="text" autocomplete="name" maxlength="60"></label>
+        <label>Personas (opcional)<input id="visita-personas" type="number" min="1" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="visita-acciones">
+        <button id="visita-cancelar" type="button">Cancelar</button>
+        <button id="visita-confirmar" type="submit">Continuar en WhatsApp</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="leyenda" class="vidrio leyenda"></div>
   <div id="cargando" class="cargando"><div class="barra"><i id="progreso"></i></div><span>Cargando la maqueta…</span></div>
   <script type="module" src="visor.js"></script>

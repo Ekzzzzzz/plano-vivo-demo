@@ -245,20 +245,61 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .saldo-contado dd { font-size: 14px; font-weight: 780; }
 
 .botones-whatsapp { display: flex; gap: 8px; margin-top: 9px; }
-.botones-whatsapp a {
+.botones-whatsapp :is(a, button) {
   display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; justify-content: center; gap: 6px;
   padding: 6px 8px; border: 1px solid var(--borde); border-radius: 8px;
   background: rgba(31, 22, 18, .52); color: var(--tinta);
   text-align: center; text-decoration: none; font-weight: 700; line-height: 1.2;
 }
-.botones-whatsapp a:hover { background: rgba(31, 22, 18, .75); }
+.botones-whatsapp :is(a, button):hover { background: rgba(31, 22, 18, .75); }
 .botones-whatsapp .whatsapp-consulta { flex: 1.35; background: #a94f34; color: #fff9f2; }
 .botones-whatsapp .whatsapp-consulta:hover { background: #913f28; }
-.botones-whatsapp a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.botones-whatsapp :is(a, button):focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .botones-whatsapp svg {
   flex: 0 0 16px; width: 16px; height: 16px; fill: none; stroke: currentColor;
   stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
+
+#visita-modal {
+  --visita-verde: #15803d;
+  --visita-borde: #d5e2dd;
+  width: min(450px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  padding: clamp(12px, 4vw, 22px); overflow: auto; overscroll-behavior: contain;
+  background: #fff; color: #0f2a29; border: 1px solid var(--visita-borde); border-radius: 16px;
+  box-shadow: 0 14px 45px #0f2a2955; font-size: 14px; zoom: var(--zoom-ui, 1);
+}
+#visita-modal::backdrop { background: #0f2a2988; }
+#visita-modal h2 { margin: 0; font-size: 22px; }
+#visita-lote { margin: 4px 0 10px; font-weight: 700; }
+#visita-recogida {
+  margin: 0 0 14px; padding: 8px 10px; border-radius: 8px; background: #eef8f1; line-height: 1.4;
+}
+#visita-modal fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+#visita-modal legend { padding: 0; margin-bottom: 6px; font-weight: 700; }
+.visita-fila {
+  display: grid; grid-template-columns: minmax(70px, 1.2fr) repeat(3, minmax(0, 1fr));
+  align-items: center; text-align: center; border-radius: 6px;
+}
+.visita-fila > :first-child { text-align: left; padding-left: 6px; }
+.visita-horas { color: #49615c; font-size: 11px; white-space: nowrap; }
+.visita-domingo { background: #dcfce7; color: #14532d; }
+.visita-fila label { display: grid; min-height: 34px; place-items: center; cursor: pointer; }
+.visita-fila input { accent-color: var(--visita-verde); width: 18px; height: 18px; margin: 0; cursor: pointer; }
+#visita-error { margin: 6px 0 0; color: #9b2424; }
+.visita-contacto { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+.visita-contacto label { display: grid; gap: 4px; font-size: 13px; }
+.visita-contacto input {
+  width: 100%; min-height: 40px; padding: 6px 9px; border: 1px solid var(--visita-borde);
+  border-radius: 8px; color: inherit; background: #fff; font: inherit; font-size: 16px;
+}
+.visita-acciones { display: flex; justify-content: end; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.visita-acciones button {
+  min-height: 44px; padding: 6px 12px; border: 1px solid var(--visita-borde); border-radius: 10px;
+  background: #fff; font-weight: 700;
+}
+#visita-confirmar { background: #22c55e; color: #04200f; border-color: transparent; }
+#visita-confirmar:hover { background: #34d46d; }
+#visita-modal :focus-visible { outline: 2px solid var(--visita-verde); outline-offset: 2px; }
 
 .cargando { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; background: #ecebe5; color: #4b544e; z-index: 9; font-size: 13px; transition: opacity .5s; }
 .cargando .barra { width: 220px; height: 4px; border-radius: 4px; background: #d9d6cc; overflow: hidden; }
@@ -329,7 +370,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .ficha-pie .pago-contado .nota { flex-basis: 100%; }
   .ficha-pie .cuota { padding-block: 5px; }
   .ficha-pie .botones-whatsapp { flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .ficha-pie .botones-whatsapp a { flex-basis: 118px; }
+  .ficha-pie .botones-whatsapp :is(a, button) { flex-basis: 118px; }
   .ficha-pie .botones-whatsapp .whatsapp-consulta { flex-basis: 155px; }
 }
 @media (prefers-reduced-motion: reduce) {
